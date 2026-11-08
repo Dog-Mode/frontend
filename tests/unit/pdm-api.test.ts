@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { criarPortasPdmApi } from "@/lib/api/pdm-api";
 import pdm from "@/mocks/dados/pdm.json";
+vi.mock("@/lib/auth/sessao", () => ({ obterToken: async () => "test-access-token" }));
 afterEach(() => vi.unstubAllGlobals());
 describe("PDM API ports", () => {
   it("loads the server schema and encodes the query without mock fallback", async () => {

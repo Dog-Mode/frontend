@@ -295,7 +295,19 @@ export interface PassoAgente {
   erro: string | null;
 }
 
+export interface FontesSaneamento {
+  base: string | null;
+  pdm: string | null;
+  bases: string[];
+  pdms: string[];
+  envio_permitido: boolean;
+}
+
 export interface PortaSaneamento {
+  fontes(sinal?: AbortSignal): Promise<FontesSaneamento>;
+  aprovar(id: string, observacao: string): Promise<{ versao: number }>;
+  consolidar(): Promise<{ versao: number }>;
+  baixar(arquivo: ArquivoSaida): Promise<void>;
   saude(sinal?: AbortSignal): Promise<SaudeSaneamento>;
   enviarArquivo(arquivo: File, sinal?: AbortSignal): Promise<ArquivoEnviado>;
   iniciar(pedido: PedidoSaneamento): Promise<Saneamento>;

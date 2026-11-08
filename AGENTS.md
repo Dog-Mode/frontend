@@ -47,17 +47,31 @@ npm run dados:mock         # regenerate src/mocks/dados from the ETL SQLite (par
 docker build -t dogmode-frontend .
 ```
 
+CI/CD: `.github/workflows/ci.yml`; AWS variables, release checks and limits are in
+[`docs/deployment.md`](docs/deployment.md). PR jobs have no AWS credentials; trusted main deploys the
+tested standalone image through the parent-owned ECS Express infrastructure.
+
 ## Configuration
 
 | Variable | Default | Meaning |
 |---|---|---|
 | `FRONTEND_DATA_MODE` | `mock` | `mock`: challenge data in the browser, nothing reaches a backend. `api`: cadastro-service through the gateway |
 | `GATEWAY_URL` | empty | Gateway base URL for the `/api/gw` proxy. Empty answers 503 `GATEWAY_NAO_CONFIGURADO` |
-| `SANEAMENTO_URL` | empty | saneamento-service API base URL for the `/api/saneamento` proxy (cleansing screen, both modes). Empty answers 503 `SANEAMENTO_NAO_CONFIGURADO` |
 | `PORT` | `3000` | Server port |
+| `COGNITO_ISSUER` | empty | Cognito user-pool issuer, exposed through `/api/auth/config` |
+| `COGNITO_CLIENT_ID` | empty | Public secretless browser client ID |
+| `COGNITO_LOGIN_URL` | empty | HTTPS Cognito hosted login origin, in the issuer's region |
+| `FRONTEND_PUBLIC_URL` | empty | Exact application origin, no trailing slash; HTTPS except loopback development |
+
+The runtime data-config endpoint must explicitly select api or mock; unavailable/malformed configuration
+shows a retryable error and never selects mock implicitly.
 
 Read at request time by `src/lib/config.ts` (never inlined at build), so one image serves both modes.
-No secret lives here: the user's bearer token comes from the browser session (Cognito login is card F7).
+Both proxies use GATEWAY_URL; Saneamento requires the same User session, including downloads. No secret lives here: the user's bearer token comes from the shared Cognito session (F7).
+The public auth configuration endpoint returns null when all four auth values are absent and 503
+for partial/invalid values. The session uses oidc-client-ts 3.5.0, code/PKCE and explicit nonce.
+Tokens stay in per-tab sessionStorage; concurrent refreshes are shared. The gateway authorizes users,
+not browser profile claims. Logout clears local state even when remote refresh-token revocation fails.
 
 ## Conventions
 

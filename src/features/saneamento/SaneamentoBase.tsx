@@ -10,7 +10,7 @@ import { EnvioArquivo, type EstadoEnvio } from "@/features/saneamento/EnvioArqui
 import { EtapasSaneamento } from "@/features/saneamento/EtapasSaneamento";
 import { Resultado } from "@/features/saneamento/Resultado";
 import { usePortas } from "@/lib/api/portas";
-import { ErroPorta, type ModoSaneamento, type PassoAgente, type Saneamento, type SaudeSaneamento } from "@/lib/api/tipos";
+import { ErroPorta, type FontesSaneamento, type ModoSaneamento, type PassoAgente, type Saneamento, type SaudeSaneamento } from "@/lib/api/tipos";
 
 // The service answers in milliseconds; two seconds keeps the timeline lively without flooding it.
 const INTERVALO_MS = 2000;
@@ -75,6 +75,7 @@ export function SaneamentoBase() {
   const [servico, setServico] = useState<Servico>({ fase: "carregando" });
   const [base, setBase] = useState<EstadoEnvio>({ fase: "vazio" });
   const [pdm, setPdm] = useState<EstadoEnvio>({ fase: "vazio" });
+  const [fontes, setFontes] = useState<FontesSaneamento | null>(null);
   const [modo, setModo] = useState<ModoSaneamento>("agente");
   const [execucao, setExecucao] = useState<Saneamento | null>(null);
   const [passos, setPassos] = useState<PassoAgente[]>([]);
@@ -92,6 +93,14 @@ export function SaneamentoBase() {
         if (e instanceof DOMException && e.name === "AbortError") return;
         setServico({ fase: "erro", mensagem: mensagem(e, "O serviço de saneamento não respondeu.") });
       });
+    porta.fontes(c.signal).then((value) => {
+      setFontes(value);
+      const escolher = (uri: string): EstadoEnvio => ({ fase: "enviado", arquivo: { caminho: uri, nome: uri.split("/").pop() ?? uri, bytes: 0 } });
+      if (value.base) setBase(escolher(value.base));
+      if (value.pdm) setPdm(escolher(value.pdm));
+    }).catch((error: unknown) => {
+      if (!(error instanceof DOMException && error.name === "AbortError")) setErro(mensagem(error, "Não foi possível carregar as fontes."));
+    });
     const anterior = lerSessao();
     if (anterior) {
       porta
@@ -169,8 +178,7 @@ export function SaneamentoBase() {
     setExecucao(null);
     setPassos([]);
     setErro(null);
-    setBase({ fase: "vazio" });
-    setPdm({ fase: "vazio" });
+
   }
 
   function tentarDeNovo() {
@@ -210,7 +218,16 @@ export function SaneamentoBase() {
               quando a classe e os atributos obrigatórios são iguais.
             </p>
           </div>
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          {fontes && !fontes.envio_permitido ? <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            {([{ titulo: "Base de materiais", lista: fontes.bases, estado: base, definir: setBase }, { titulo: "PDM", lista: fontes.pdms, estado: pdm, definir: setPdm }]).map((item) => <label key={item.titulo} className="flex min-w-0 flex-col gap-2 text-body">
+              <span>{item.titulo}</span>
+              <select className="rounded-1 border border-line bg-surface p-2" value={item.estado.fase === "enviado" ? item.estado.arquivo.caminho : ""} onChange={(event) => item.definir({ fase: "enviado", arquivo: { caminho: event.target.value, nome: event.target.value.split("/").pop() ?? "", bytes: 0 } })}>
+                {!item.lista.length && <option value="">Nenhuma fonte disponível</option>}
+                {item.lista.map((uri) => <option key={uri} value={uri}>{uri.split("/").slice(-2).join("/")}</option>)}
+              </select>
+              <span className="type-code break-all text-caption text-muted">{item.estado.fase === "enviado" ? item.estado.arquivo.caminho : ""}</span>
+            </label>)}
+          </div> : fontes?.envio_permitido ? <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <EnvioArquivo
               id="arquivo-base"
               titulo="Base de materiais"
@@ -241,8 +258,12 @@ export function SaneamentoBase() {
               desabilitado={!porta || servico.fase === "erro"}
               aoEscolher={(f) => void enviar(f, setPdm)}
             />
-          </div>
+          </div> : <p role="status">Carregando fontes disponíveis…</p>}
 
+          <Button variante="secondary" onClick={async () => {
+            try { const result = await porta?.consolidar(); if (result) { setErro(null); setServico({ fase: "carregando" }); const value = await porta!.saude(); setServico({ fase: "ok", saude: value }); const source = await porta!.fontes(); setFontes(source); if (source.base) setBase({ fase: "enviado", arquivo: { caminho: source.base, nome: "Base vigente", bytes: 0 } }); } }
+            catch (error) { setErro(mensagem(error, "Não foi possível consolidar os cadastros.")); }
+          }}>Consolidar novos cadastros aprovados</Button>
           <Segmented
             nome="modo-saneamento"
             rotulo="Como sanear"
@@ -272,7 +293,7 @@ export function SaneamentoBase() {
             </Button>
             <span className="text-caption text-muted">
               {base.fase !== "enviado" || pdm.fase !== "enviado"
-                ? "Envie a base e a PDM para sanitizar."
+                ? "Selecione a base e a PDM para sanitizar."
                 : "Na base completa (cerca de 23 mil materiais), leva uns 2 minutos."}
             </span>
           </div>

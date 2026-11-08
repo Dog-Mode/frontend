@@ -7,7 +7,7 @@
 export const SESSAO_SANEAMENTO = /^\d{8}T\d{6}Z-[0-9a-f]{6}$/;
 
 /** Output files of one cleansing run, in the order the service lists them. */
-export const ARQUIVOS_SANEAMENTO = ["base_sanitizada.xlsx", "log_decisoes.jsonl.gz", "antes_depois.jsonl.gz", "manifest.json"] as const;
+export const ARQUIVOS_SANEAMENTO = ["base_sanitizada.xlsx", "log_decisoes.jsonl.gz", "antes_depois.jsonl.gz", "manifest.json", "base_materiais.csv", "mapa_codigos.csv"] as const;
 
 export type ArquivoSaneamento = (typeof ARQUIVOS_SANEAMENTO)[number];
 
@@ -18,7 +18,9 @@ export function rotaSaneamentoPermitida(metodo: string, caminho: string[]): bool
   if (caminho.some((p) => p === "" || p === "." || p === ".." || p.includes("/") || p.includes("\\"))) return false;
   const [a, b, c, d, ...resto] = caminho;
   if (resto.length > 0) return false;
-  if (metodo === "GET" && a === "saude" && b === undefined) return true;
+  if (metodo === "GET" && ["saude", "fontes", "vigente"].includes(a) && b === undefined) return true;
+  if (metodo === "POST" && a === "consolidacoes" && b === undefined) return true;
+  if (metodo === "POST" && a === "saneamentos" && b !== undefined && SESSAO_SANEAMENTO.test(b) && c === "aprovar" && d === undefined) return true;
   if (metodo === "POST" && a === "arquivos" && b === undefined) return true;
   if (a !== "saneamentos") return false;
   if (b === undefined) return metodo === "GET" || metodo === "POST";

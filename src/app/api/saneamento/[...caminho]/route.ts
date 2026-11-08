@@ -1,17 +1,13 @@
-/**
- * Same-origin proxy to the saneamento-service API (SANEAMENTO_URL), so the browser needs no CORS and
- * never learns where the service runs. Only the routes the cleansing screen uses pass
- * (src/lib/saneamento/rotas.ts); anything else is 404 before leaving this server.
- */
+/** Same-origin cleansing proxy; the gateway authenticates callers and sets trusted identity. */
 
-import { urlSaneamento } from "@/lib/config";
+import { urlGateway } from "@/lib/config";
 import { rotaSaneamentoPermitida } from "@/lib/saneamento/rotas";
 
 // The full base takes a few seconds to upload; the cleansing itself runs in the background.
 const TIMEOUT_MS = 120_000;
 // saneamento-service accepts 50 MiB per file; the margin covers the multipart envelope.
 const LIMITE_CORPO = 51 * 1024 * 1024;
-const CABECALHOS = ["content-type", "accept"];
+const CABECALHOS = ["authorization", "content-type", "accept", "traceparent"];
 const CABECALHOS_RESPOSTA = ["content-type", "content-disposition", "content-length"];
 
 function erro(status: number, codigo: string, mensagem: string): Response {
@@ -19,8 +15,8 @@ function erro(status: number, codigo: string, mensagem: string): Response {
 }
 
 async function encaminhar(request: Request, contexto: { params: Promise<{ caminho: string[] }> }): Promise<Response> {
-  const base = urlSaneamento();
-  if (!base) return erro(503, "SANEAMENTO_NAO_CONFIGURADO", "O frontend está sem SANEAMENTO_URL configurada.");
+  const base = urlGateway();
+  if (!base) return erro(503, "SANEAMENTO_NAO_CONFIGURADO", "O gateway não está configurado.");
   const { caminho } = await contexto.params;
   if (!rotaSaneamentoPermitida(request.method, caminho)) return erro(404, "ROTA_INEXISTENTE", "Rota não encontrada.");
   const headers = new Headers();
@@ -30,11 +26,28 @@ async function encaminhar(request: Request, contexto: { params: Promise<{ caminh
   }
   let corpo: ArrayBuffer | undefined;
   if (request.method === "POST") {
-    corpo = await request.arrayBuffer();
-    if (corpo.byteLength > LIMITE_CORPO) return erro(413, "CORPO_GRANDE_DEMAIS", "O arquivo passa do limite de 50 MB.");
+    const reader = request.body?.getReader();
+    const chunks: Uint8Array[] = [];
+    let size = 0;
+    if (reader) {
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        size += value.byteLength;
+        if (size > LIMITE_CORPO) {
+          await reader.cancel();
+          return erro(413, "CORPO_GRANDE_DEMAIS", "O arquivo passa do limite de 50 MB.");
+        }
+        chunks.push(value);
+      }
+    }
+    const bytes = new Uint8Array(size);
+    let offset = 0;
+    for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+    corpo = bytes.buffer;
   }
   try {
-    const resposta = await fetch(`${base}/api/${caminho.map(encodeURIComponent).join("/")}`, {
+    const resposta = await fetch(`${base}/saneamento/api/${caminho.map(encodeURIComponent).join("/")}`, {
       method: request.method,
       headers,
       body: corpo,
@@ -42,6 +55,10 @@ async function encaminhar(request: Request, contexto: { params: Promise<{ caminh
       signal: AbortSignal.timeout(TIMEOUT_MS),
       cache: "no-store",
     });
+    if (resposta.status >= 300 && resposta.status < 400) {
+      await resposta.body?.cancel();
+      return erro(502, "SANEAMENTO_INDISPONIVEL", "O serviço respondeu de forma inesperada.");
+    }
     const saida = new Headers({ "Cache-Control": "no-store" });
     for (const nome of CABECALHOS_RESPOSTA) {
       const valor = resposta.headers.get(nome);

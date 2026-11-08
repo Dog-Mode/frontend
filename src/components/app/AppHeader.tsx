@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { ThemeToggle } from "@/components/app/ThemeToggle";
+import { SessionControls } from "@/components/app/SessionControls";
 import { usePortas } from "@/lib/api/portas";
 
 const NAV = [
@@ -52,6 +53,7 @@ export function AppHeader() {
         </nav>
         <div className="ml-auto flex items-center gap-3">
           <ThemeToggle />
+          <SessionControls />
         </div>
       </div>
     </header>
