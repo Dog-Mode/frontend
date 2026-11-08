@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { ThemeToggle } from "@/components/app/ThemeToggle";
+import { AuthControl } from "@/components/app/AuthControl";
 import { usePortas } from "@/lib/api/portas";
 
 const NAV = [
@@ -51,6 +52,7 @@ export function AppHeader() {
           })}
         </nav>
         <div className="ml-auto flex items-center gap-2 sm:gap-3">
+          {(portas?.modo === "api" || caminho?.startsWith("/saneamento")) && !portas?.testePdmLocal && <AuthControl />}
           <ThemeToggle />
         </div>
       </div>

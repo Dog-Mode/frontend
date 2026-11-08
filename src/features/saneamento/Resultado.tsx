@@ -15,10 +15,12 @@ import {
 } from "@phosphor-icons/react";
 import { motion } from "motion/react";
 import type { ComponentType, ReactNode } from "react";
+import { useState } from "react";
 
 import { Button } from "@/components/ui/Button";
 import { RespostaAgente } from "@/features/saneamento/RespostaAgente";
 import type { ArquivoSaida, Saneamento } from "@/lib/api/tipos";
+import { baixarSaida } from "@/lib/api/saneamento-api";
 
 const fmt = new Intl.NumberFormat("pt-BR");
 
@@ -63,11 +65,13 @@ function Contador({ rotulo, valor, nota, atraso }: { rotulo: string; valor: numb
 }
 
 function Baixar({ arquivo, principal }: { arquivo: ArquivoSaida; principal: boolean }) {
+  const [error, setError] = useState<string | null>(null);
   const info = ARQUIVOS[arquivo.nome] ?? { rotulo: arquivo.nome, descricao: "", Icone: FileTextIcon };
   const { Icone } = info;
   return (
-    <a
+    <div><a
       href={arquivo.url}
+      onClick={(event) => { event.preventDefault(); setError(null); void baixarSaida(arquivo).catch(() => setError("Não foi possível baixar. Confira sua sessão e tente novamente.")); }}
       download={arquivo.nome}
       className={`group flex items-start gap-3 rounded-2 border px-3.5 py-3 transition-[border-color,background-color,transform] duration-(--d-fast) active:translate-y-px ${
         principal ? "border-accent bg-accent text-accent-ink hover:border-accent-strong hover:bg-accent-strong" : "border-line-strong bg-surface text-text hover:border-accent"
@@ -82,7 +86,7 @@ function Baixar({ arquivo, principal }: { arquivo: ArquivoSaida; principal: bool
         <span className={`type-code truncate ${principal ? "opacity-85" : "text-muted"}`}>{arquivo.nome}</span>
         <span className={`text-caption ${principal ? "opacity-85" : "text-muted"}`}>{info.descricao}</span>
       </span>
-    </a>
+    </a>{error && <p role="alert" className="text-caption text-danger">{error}</p>}</div>
   );
 }
 

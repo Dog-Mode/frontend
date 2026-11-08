@@ -10,6 +10,16 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 # frontend
 
+## Cognito runtime handoff
+
+The integration branch implements the shared access-token provider with Cognito code/PKCE,
+single-use state/nonce, signed ID/access validation, group User, refresh and logout. Runtime public
+configuration comes from /api/auth/config using COGNITO_ISSUER, COGNITO_APP_CLIENT_ID,
+COGNITO_LOGIN_URL and FRONTEND_ORIGIN. Tokens are tab-scoped sessionStorage values, never URL query
+credentials. All domain calls, including cleansing/downloads, go through the authenticated gateway.
+The old direct SANEAMENTO_URL proxy is superseded by GATEWAY_URL -> /api/saneamento/*.
+See the parent docs/deploy/REPASSE-MATHEUS.md for deployment inputs and actual verification limits.
+
 Web interface of the materials registration and cleansing product (Hackathon VX, Desafio 01). Domain
 rules and the problem briefing live in the parent repository's `AGENTS.md` (DogMode); this file covers
 only this repository.

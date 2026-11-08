@@ -62,22 +62,23 @@ describe("proxy /api/saneamento", () => {
     expect(rotaSaneamentoPermitida("GET", ["docs"])).toBe(false);
   });
 
-  it("responde 503 sem SANEAMENTO_URL e 404 fora das rotas", async () => {
+  it("responde 503 sem GATEWAY_URL e 404 fora das rotas", async () => {
     const ctx = (caminho: string[]) => ({ params: Promise.resolve({ caminho }) });
-    vi.stubEnv("SANEAMENTO_URL", "");
+    vi.stubEnv("GATEWAY_URL", "");
     expect((await GET(new Request("http://f/api/saneamento/saude"), ctx(["saude"]))).status).toBe(503);
-    vi.stubEnv("SANEAMENTO_URL", "http://servico:8000/");
+    vi.stubEnv("GATEWAY_URL", "http://servico:8000/");
     expect((await GET(new Request("http://f/api/saneamento/docs"), ctx(["docs"]))).status).toBe(404);
   });
 
   it("repassa para o serviço e mantém o nome do arquivo baixado", async () => {
-    vi.stubEnv("SANEAMENTO_URL", "http://servico:8000/");
+    vi.stubEnv("GATEWAY_URL", "http://servico:8000/");
     const servico = vi.fn().mockResolvedValue(
       new Response("xlsx", { headers: { "content-type": "application/vnd.ms-excel", "content-disposition": 'attachment; filename="base_sanitizada.xlsx"', "x-interno": "1" } }),
     );
     vi.stubGlobal("fetch", servico);
-    const r = await GET(new Request("http://f/x"), { params: Promise.resolve({ caminho: ["saneamentos", ID, "arquivos", "base_sanitizada.xlsx"] }) });
-    expect(servico.mock.calls[0][0]).toBe(`http://servico:8000/api/saneamentos/${ID}/arquivos/base_sanitizada.xlsx`);
+    const r = await GET(new Request("http://f/x", { headers: { Authorization: "Bearer test-user-token" } }), { params: Promise.resolve({ caminho: ["saneamentos", ID, "arquivos", "base_sanitizada.xlsx"] }) });
+    expect(servico.mock.calls[0][0]).toBe(`http://servico:8000/api/saneamento/saneamentos/${ID}/arquivos/base_sanitizada.xlsx`);
+    expect(new Headers(servico.mock.calls[0][1].headers).get("authorization")).toBe("Bearer test-user-token");
     expect(r.headers.get("content-disposition")).toContain("base_sanitizada.xlsx");
     expect(r.headers.get("x-interno")).toBeNull();
     expect(await r.text()).toBe("xlsx");

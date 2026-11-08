@@ -20,6 +20,7 @@ import {
   type StatusSaneamento,
 } from "@/lib/api/tipos";
 import { ARQUIVOS_SANEAMENTO } from "@/lib/saneamento/rotas";
+import { obterToken } from "@/lib/auth/sessao";
 
 const BASE = "/api/saneamento";
 const STATUS: readonly StatusSaneamento[] = ["na_fila", "executando", "concluido", "interrompido", "erro"];
@@ -146,9 +147,12 @@ async function falha(resposta: Response): Promise<ErroPorta> {
 }
 
 async function chamar<T>(caminho: string, ler: (corpo: unknown) => T, init?: RequestInit): Promise<T> {
+  const headers = new Headers(init?.headers);
+  const token = await obterToken();
+  if (token) headers.set("Authorization", `Bearer ${token}`);
   let resposta: Response;
   try {
-    resposta = await fetch(`${BASE}/${caminho}`, { cache: "no-store", ...init });
+    resposta = await fetch(`${BASE}/${caminho}`, { cache: "no-store", ...init, headers });
   } catch (e) {
     if (e instanceof DOMException && e.name === "AbortError") throw e;
     throw new ErroPorta("INDISPONIVEL", "Sem conexão com o servidor do frontend.");
@@ -174,4 +178,16 @@ export function criarPortaSaneamento(): PortaSaneamento {
     consultar: (id, sinal) => chamar(`saneamentos/${encodeURIComponent(id)}`, lerSaneamento, { signal: sinal }),
     passos: (id, sinal) => chamar(`saneamentos/${encodeURIComponent(id)}/eventos`, lerPassos, { signal: sinal }),
   };
+}
+
+/** Authenticated download without putting bearer tokens into URLs or referrers. */
+export async function baixarSaida(arquivo: ArquivoSaida): Promise<void> {
+  if (!arquivo.url.startsWith(`${BASE}/saneamentos/`)) throw new ErroPorta("ARQUIVO_INVALIDO", "Arquivo inválido.");
+  const token = await obterToken();
+  const resposta = await fetch(arquivo.url, { headers: token ? { Authorization: `Bearer ${token}` } : {},
+    cache: "no-store", signal: AbortSignal.timeout(120_000) });
+  if (!resposta.ok) throw await falha(resposta);
+  const url = URL.createObjectURL(await resposta.blob());
+  const anchor = document.createElement("a"); anchor.href = url; anchor.download = arquivo.nome;
+  anchor.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
