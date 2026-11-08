@@ -151,6 +151,8 @@ describe("tela de saneamento", () => {
       cadastro: { checarDuplicidade: resto, cadastrar: resto, usarCodigo: resto },
       lote: { processar: resto, exemplo: () => null },
       saneamento: {
+        fontes: async () => ({ base: null, pdm: null, bases: [], pdms: [], envio_permitido: true }),
+        aprovar: vi.fn(), consolidar: vi.fn(),
         baixar: vi.fn(),
         saude: async () => ({ versao: "0.8.0", provedorPadrao: "claude", chaveConfigurada: true }),
         enviarArquivo: async (f: File) => ({ caminho: `runs/uploads/x/${f.name}`, nome: f.name, bytes: 2_640_359 }),
@@ -219,4 +221,13 @@ describe("tela de saneamento", () => {
     expect(await screen.findByText(/Defina GATEWAY_URL/)).toBeInTheDocument();
     expect(screen.getByLabelText(/^Base de materiais/)).toBeDisabled();
   });
+  it("loads S3 sources and starts without uploading files", async () => {
+    const user = userEvent.setup();
+    const iniciar = vi.fn(async () => lerSaneamento(CONCLUIDO));
+    render(<PortasProvider portas={portas({ iniciar, fontes: async () => ({ base: "s3://bucket/base.csv", pdm: "s3://bucket/pdm.xlsx", bases: ["s3://bucket/base.csv"], pdms: ["s3://bucket/pdm.xlsx"], envio_permitido: false }) })}><SaneamentoBase /></PortasProvider>);
+    expect(await screen.findByRole("combobox", { name: /Base de materiais/ })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Sanitizar" }));
+    expect(iniciar).toHaveBeenCalledWith({ entrada: "s3://bucket/base.csv", pdm: "s3://bucket/pdm.xlsx", modo: "agente" });
+  });
+
 });

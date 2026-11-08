@@ -9,6 +9,7 @@
 import {
   ErroPorta,
   type ArquivoEnviado,
+  type FontesSaneamento,
   type ArquivoSaida,
   type ModoSaneamento,
   type NumerosSaneamento,
@@ -169,6 +170,28 @@ async function requisitar(url: string, init?: RequestInit): Promise<Response> {
 
 export function criarPortaSaneamento(): PortaSaneamento {
   return {
+    fontes: (sinal) => chamar("fontes", (body): FontesSaneamento => {
+      const value = objeto(body);
+      if (!value || !Array.isArray(value.bases) || !value.bases.every(x => typeof x === "string") ||
+          !Array.isArray(value.pdms) || !value.pdms.every(x => typeof x === "string") ||
+          !(value.base === null || typeof value.base === "string") || !(value.pdm === null || typeof value.pdm === "string") ||
+          typeof value.envio_permitido !== "boolean") throw invalida("fontes");
+      return value as unknown as FontesSaneamento;
+    }, { signal: sinal }),
+    aprovar: (id, observacao) => chamar(`saneamentos/${encodeURIComponent(id)}/aprovar`, (body) => {
+      const value = objeto(body);
+      if (!value || typeof value.versao !== "number") throw invalida("aprovacao");
+      return { versao: value.versao };
+    }, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ observacao }) }),
+    async consolidar() {
+      const current = await chamar("vigente", (body) => objeto(body));
+      const etag = current?.etag;
+      return chamar("consolidacoes", (body) => {
+        const value = objeto(body);
+        if (!value || typeof value.versao !== "number") throw invalida("consolidacao");
+        return { versao: value.versao };
+      }, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ etag }) });
+    },
     async baixar(arquivo) {
       const path = arquivo.url.slice(BASE.length + 1).split("/");
       if (!arquivo.url.startsWith(`${BASE}/`) || !rotaSaneamentoPermitida("GET", path)

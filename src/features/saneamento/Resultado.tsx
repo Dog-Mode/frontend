@@ -17,6 +17,7 @@ import { motion } from "motion/react";
 import { useState, type ComponentType, type ReactNode } from "react";
 import { usePortas } from "@/lib/api/portas";
 
+import { Dialog } from "@/components/ui/Dialog";
 import { Button } from "@/components/ui/Button";
 import { RespostaAgente } from "@/features/saneamento/RespostaAgente";
 import type { ArquivoSaida, Saneamento } from "@/lib/api/tipos";
@@ -41,6 +42,8 @@ const ARQUIVOS: Record<string, { rotulo: string; descricao: string; Icone: Icone
     descricao: "Cadastros originais de cada material e o registro final",
     Icone: TreeStructureIcon,
   },
+  "base_materiais.csv": { rotulo: "Base para integração", descricao: "15 colunas; estoque do sobrevivente preservado, sem soma", Icone: FileTextIcon },
+  "mapa_codigos.csv": { rotulo: "Mapa de códigos", descricao: "Códigos originais e sobreviventes", Icone: TreeStructureIcon },
   "manifest.json": {
     rotulo: "Manifesto",
     descricao: "Hashes da base, da PDM e de cada arquivo",
@@ -121,6 +124,12 @@ export interface ResultadoProps {
 
 /** The end of a run: numbers decided by rule 10, the files to download and the agent's answer. */
 export function Resultado({ execucao, aoNovo, aoTentarDeNovo }: ResultadoProps) {
+  const portas = usePortas();
+  const [dialogo, setDialogo] = useState(false);
+  const [observacao, setObservacao] = useState("");
+  const [versao, setVersao] = useState<number | null>(null);
+  const [erroAprovacao, setErroAprovacao] = useState<string | null>(null);
+  const [aprovando, setAprovando] = useState(false);
   const n = execucao.numeros;
   if (execucao.status !== "concluido" || !n) {
     return (
@@ -154,6 +163,20 @@ export function Resultado({ execucao, aoNovo, aoTentarDeNovo }: ResultadoProps) 
   const [principal, ...outros] = execucao.arquivos;
   return (
     <div className="flex flex-col gap-5">
+      <div>
+        {versao ? <p role="status">Aprovado como base vigente v{versao}.</p> : <Button variante="primary" disabled={!portas || !n.verificacaoValida} onClick={() => setDialogo(true)}>Aprovar e tornar vigente</Button>}
+        {erroAprovacao && <p role="alert">{erroAprovacao}</p>}
+      </div>
+      <Dialog aberto={dialogo} aoMudar={setDialogo} titulo="Aprovar e tornar vigente" descricao="Confirme que revisou as propostas, os códigos absorvidos e as pendências. O estoque do sobrevivente é preservado; não há alteração no ERP.">
+        <label className="flex flex-col gap-2">Observação<textarea maxLength={2000} value={observacao} onChange={(event) => setObservacao(event.target.value)} className="rounded-1 border border-line p-2" /></label>
+        <Button variante="primary" carregando={aprovando} onClick={async () => {
+          if (!portas) return;
+          setAprovando(true); setErroAprovacao(null);
+          try { const result = await portas.saneamento.aprovar(execucao.id, observacao); setVersao(result.versao); setDialogo(false); }
+          catch { setErroAprovacao("Não foi possível aprovar. A base pode ter mudado; recarregue e revise o resultado."); }
+          finally { setAprovando(false); }
+        }}>Confirmar aprovação</Button>
+      </Dialog>
       <section aria-labelledby="saneamento-resultado" className="flex flex-col gap-4 rounded-3 border border-line bg-surface p-4 md:p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">

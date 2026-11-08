@@ -22,7 +22,7 @@ function portasFalsas(): Portas {
     buscaClasses: { buscar: async (texto) => buscarClasses(pdm.classes, texto) },
     cadastro: { checarDuplicidade: vi.fn(), cadastrar: vi.fn(), usarCodigo: vi.fn() },
     lote: { processar: vi.fn(), exemplo: () => null },
-    saneamento: { baixar: vi.fn(), saude: vi.fn(), enviarArquivo: vi.fn(), iniciar: vi.fn(), consultar: vi.fn(), passos: vi.fn() },
+    saneamento: { fontes: vi.fn(), aprovar: vi.fn(), consolidar: vi.fn(), baixar: vi.fn(), saude: vi.fn(), enviarArquivo: vi.fn(), iniciar: vi.fn(), consultar: vi.fn(), passos: vi.fn() },
   };
 }
 
