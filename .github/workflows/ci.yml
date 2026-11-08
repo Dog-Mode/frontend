@@ -38,3 +38,16 @@ jobs:
           name: playwright-report
           path: test-results/
           retention-days: 7
+
+  imagem:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t dogmode-frontend .
+      # The container must answer /health on its own, with no gateway and no configuration.
+      - run: |
+          docker run -d --name fe -p 3000:3000 dogmode-frontend
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:3000/health && exit 0; sleep 1; done
+          docker logs fe
+          exit 1
