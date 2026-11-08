@@ -195,7 +195,7 @@ export function QualityGate({ estado, derivado }: QualityGateProps) {
           <span className="type-code-lg w-12 shrink-0 text-text">
             {derivado.completude.total ? Math.round((derivado.completude.feitos / derivado.completude.total) * 100) : 0}%
           </span>
-          <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span className="flex min-w-0 flex-1 flex-col items-start gap-0.5">
             <span className="sr-only">Porta de qualidade: </span>
             {status ? (
               <StatusBadge status={status} tamanho="sm" />

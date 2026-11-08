@@ -187,7 +187,7 @@ export function ClassSearch({ onEscolher, focar = false }: ClassSearchProps) {
       </div>
 
       {mostrar ? (
-        <div className="absolute inset-x-0 top-[calc(3rem+0.5rem)] z-40 overflow-hidden rounded-3 border border-line bg-surface shadow-float">
+        <div className="absolute inset-x-0 top-[calc(1.625rem+3rem+0.25rem)] z-40 overflow-hidden rounded-3 border border-line bg-surface shadow-float">
           {fase === "carregando" ? (
             <div className="p-2" aria-hidden>
               <p className="px-2 pt-1 pb-2 text-caption text-muted">Buscando no PDM…</p>

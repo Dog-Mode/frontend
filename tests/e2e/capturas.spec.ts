@@ -64,6 +64,8 @@ test.describe("capturas", () => {
         await preencherSolicitacao(page);
         await page.getByRole("combobox", { name: /O que é o material/ }).fill("rolamento de esferas");
         await expect(page.getByRole("listbox", { name: "Classes PDM sugeridas" }).getByRole("option").first()).toBeVisible();
+        // Bring the open list into the viewport: the shot is of the suggestions, not of the form above.
+        await page.getByRole("region", { name: /Etapa 2/ }).evaluate((el) => window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 80 }));
         await foto("02-busca-classe", false);
         await page.getByRole("listbox", { name: "Classes PDM sugeridas" }).getByRole("option", { name: /PDM020/ }).click();
         await preencherAtributos(page, { REFERENCIA: "6205-2RS/C3" });
