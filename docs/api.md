@@ -1,13 +1,23 @@
 # Superfície HTTP do frontend
 
-O frontend expõe quatro rotas de servidor. Tudo o mais é página.
+O frontend expõe as rotas de servidor abaixo. Tudo o mais é página.
 
 | Rota | Método | Resposta | Observação |
 |---|---|---|---|
 | `/health` | GET | `200 {"status":"ok"}` | Sem dependência: não lê configuração, gateway nem dados |
 | `/api/config` | GET | `200 {"modo":"mock" \| "api"}` | Lida a cada requisição de `FRONTEND_DATA_MODE`; `Cache-Control: no-store` |
+| `/api/auth/config` | GET | Configuração pública de login ou `null` | Sem cache; configuração parcial ou inválida retorna 503 |
 | `/api/gw/v1/*` | GET, POST, PUT | Resposta do gateway, repassada | Proxy de mesma origem para `GATEWAY_URL` |
 | `/api/saneamento/*` | GET, POST | Resposta do saneamento-service, repassada | Proxy de mesma origem para `GATEWAY_URL` |
+
+## Configuração de autenticação
+
+`/api/auth/config` retorna apenas `issuer`, `clientId`, `loginUrl` e `appOrigin`, lidos de
+`COGNITO_ISSUER`, `COGNITO_CLIENT_ID`, `COGNITO_LOGIN_URL` e `FRONTEND_PUBLIC_URL`.
+Com todas vazias, retorna `null`; configuração incompleta ou URL inválida retorna erro genérico 503,
+sem incluir valores recebidos. A origem da aplicação exige HTTPS, exceto localhost/127.0.0.1 explícitos.
+Issuer e domínio de login devem pertencer à mesma região Cognito. Não retorna credenciais internas.
+Este endpoint prepara F7; sozinho não cria sessão nem habilita chamadas autenticadas.
 
 ## Proxy `/api/saneamento`
 
