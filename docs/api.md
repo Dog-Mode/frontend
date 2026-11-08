@@ -17,7 +17,19 @@ O frontend expõe as rotas de servidor abaixo. Tudo o mais é página.
 Com todas vazias, retorna `null`; configuração incompleta ou URL inválida retorna erro genérico 503,
 sem incluir valores recebidos. A origem da aplicação exige HTTPS, exceto localhost/127.0.0.1 explícitos.
 Issuer e domínio de login devem pertencer à mesma região Cognito. Não retorna credenciais internas.
-Este endpoint prepara F7; sozinho não cria sessão nem habilita chamadas autenticadas.
+O cliente de sessão usa oidc-client-ts 3.5.0, código OAuth + PKCE S256 e nonce explícito. O gateway
+continua responsável pela assinatura, emissor, client, expiração, tipo e grupo `User` do access token.
+Claims do perfil no navegador servem apenas para apresentação.
+
+Tokens ficam em `sessionStorage` por aba, nunca em localStorage. A sessão resiste a recarga da página;
+JavaScript da mesma origem consegue ler esse armazenamento, portanto evitar XSS continua essencial.
+Chamadas perto da expiração compartilham um único refresh. Sessão corrompida ou falha no refresh
+limpa o estado local, sem repetir mutações e sem retornar dados simulados.
+
+O logout tenta revogar o refresh token, limpa o estado local inclusive se a revogação falhar e
+redireciona para `/logout` do Cognito com `client_id` e `logout_uri`. A validação offline do gateway
+pode aceitar access tokens já emitidos por até 15 minutos mais 30 segundos de tolerância. Fechar a
+aba remove o armazenamento local, mas não encerra por si só o cookie de login do Cognito.
 
 ## Proxy `/api/saneamento`
 

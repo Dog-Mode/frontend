@@ -64,9 +64,11 @@ tested standalone image through the parent-owned ECS Express infrastructure.
 | `FRONTEND_PUBLIC_URL` | empty | Exact application origin, no trailing slash; HTTPS except loopback development |
 
 Read at request time by `src/lib/config.ts` (never inlined at build), so one image serves both modes.
-Both proxies use GATEWAY_URL; Saneamento requires the same User session, including downloads. No secret lives here: the user's bearer token comes from the browser session (Cognito login is card F7).
+Both proxies use GATEWAY_URL; Saneamento requires the same User session, including downloads. No secret lives here: the user's bearer token comes from the shared Cognito session (F7).
 The public auth configuration endpoint returns null when all four auth values are absent and 503
-for partial/invalid values. It does not itself create a session; F7 implementation is in progress.
+for partial/invalid values. The session uses oidc-client-ts 3.5.0, code/PKCE and explicit nonce.
+Tokens stay in per-tab sessionStorage; concurrent refreshes are shared. The gateway authorizes users,
+not browser profile claims. Logout clears local state even when remote refresh-token revocation fails.
 
 ## Conventions
 
