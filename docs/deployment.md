@@ -47,7 +47,8 @@ Do not run the old Amplify setup publisher against this application.
 ## Verification and limits
 
 The existing production image built locally on Node 24 and Next.js 16.4.5. Typecheck, lint and all
-95 unit tests passed inside the build container. Production npm audit reported zero findings; the
+106 unit tests passed inside the build container, including the merged batch screen. Production npm
+audit reported zero findings; the
 full install reported eight moderate development-dependency findings. No dependency versions changed.
 
 Container checks passed non-root execution, `/health`, `/api/config`, `/cadastro` and unconfigured
