@@ -14,7 +14,8 @@ import {
   XCircleIcon,
 } from "@phosphor-icons/react";
 import { motion } from "motion/react";
-import type { ComponentType, ReactNode } from "react";
+import { useState, type ComponentType, type ReactNode } from "react";
+import { usePortas } from "@/lib/api/portas";
 
 import { Button } from "@/components/ui/Button";
 import { RespostaAgente } from "@/features/saneamento/RespostaAgente";
@@ -63,11 +64,24 @@ function Contador({ rotulo, valor, nota, atraso }: { rotulo: string; valor: numb
 }
 
 function Baixar({ arquivo, principal }: { arquivo: ArquivoSaida; principal: boolean }) {
+  const portas = usePortas();
+  const [erro, setErro] = useState<string | null>(null);
+  const [baixando, setBaixando] = useState(false);
   const info = ARQUIVOS[arquivo.nome] ?? { rotulo: arquivo.nome, descricao: "", Icone: FileTextIcon };
   const { Icone } = info;
   return (
-    <a
+    <><a
       href={arquivo.url}
+      aria-disabled={baixando || !portas}
+      onClick={async (event) => {
+        event.preventDefault();
+        if (baixando || !portas) return;
+        setBaixando(true);
+        setErro(null);
+        try { await portas.saneamento.baixar(arquivo); }
+        catch { setErro("Não foi possível baixar o arquivo. Verifique sua sessão e tente novamente."); }
+        finally { setBaixando(false); }
+      }}
       download={arquivo.nome}
       className={`group flex items-start gap-3 rounded-2 border px-3.5 py-3 transition-[border-color,background-color,transform] duration-(--d-fast) active:translate-y-px ${
         principal ? "border-accent bg-accent text-accent-ink hover:border-accent-strong hover:bg-accent-strong" : "border-line-strong bg-surface text-text hover:border-accent"
@@ -82,7 +96,7 @@ function Baixar({ arquivo, principal }: { arquivo: ArquivoSaida; principal: bool
         <span className={`type-code truncate ${principal ? "opacity-85" : "text-muted"}`}>{arquivo.nome}</span>
         <span className={`text-caption ${principal ? "opacity-85" : "text-muted"}`}>{info.descricao}</span>
       </span>
-    </a>
+    </a>{erro && <p role="alert">{erro}</p>}</>
   );
 }
 

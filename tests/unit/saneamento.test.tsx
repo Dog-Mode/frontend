@@ -9,6 +9,7 @@ import { PortasProvider } from "@/lib/api/portas";
 import { criarPortaSaneamento, lerPassos, lerSaneamento } from "@/lib/api/saneamento-api";
 import { ErroPorta, type Portas, type PortaSaneamento, type Saneamento } from "@/lib/api/tipos";
 import { rotaSaneamentoPermitida } from "@/lib/saneamento/rotas";
+vi.mock("@/lib/auth/sessao", () => ({ obterToken: async () => "test-access-token" }));
 
 const ID = "20261108T042132Z-a1f332";
 
@@ -62,24 +63,30 @@ describe("proxy /api/saneamento", () => {
     expect(rotaSaneamentoPermitida("GET", ["docs"])).toBe(false);
   });
 
-  it("responde 503 sem SANEAMENTO_URL e 404 fora das rotas", async () => {
+  it("responde 503 sem GATEWAY_URL e 404 fora das rotas", async () => {
     const ctx = (caminho: string[]) => ({ params: Promise.resolve({ caminho }) });
-    vi.stubEnv("SANEAMENTO_URL", "");
+    vi.stubEnv("GATEWAY_URL", "");
     expect((await GET(new Request("http://f/api/saneamento/saude"), ctx(["saude"]))).status).toBe(503);
-    vi.stubEnv("SANEAMENTO_URL", "http://servico:8000/");
+    vi.stubEnv("GATEWAY_URL", "http://servico:8000/");
     expect((await GET(new Request("http://f/api/saneamento/docs"), ctx(["docs"]))).status).toBe(404);
   });
 
   it("repassa para o serviço e mantém o nome do arquivo baixado", async () => {
-    vi.stubEnv("SANEAMENTO_URL", "http://servico:8000/");
+    vi.stubEnv("GATEWAY_URL", "http://servico:8000/");
     const servico = vi.fn().mockResolvedValue(
       new Response("xlsx", { headers: { "content-type": "application/vnd.ms-excel", "content-disposition": 'attachment; filename="base_sanitizada.xlsx"', "x-interno": "1" } }),
     );
     vi.stubGlobal("fetch", servico);
-    const r = await GET(new Request("http://f/x"), { params: Promise.resolve({ caminho: ["saneamentos", ID, "arquivos", "base_sanitizada.xlsx"] }) });
-    expect(servico.mock.calls[0][0]).toBe(`http://servico:8000/api/saneamentos/${ID}/arquivos/base_sanitizada.xlsx`);
+    const r = await GET(new Request("http://f/x", { headers: {
+      authorization: "Bearer test-access-token", "x-internal-token": "forged", "x-user-role": "admin",
+    } }), { params: Promise.resolve({ caminho: ["saneamentos", ID, "arquivos", "base_sanitizada.xlsx"] }) });
+    expect(servico.mock.calls[0][0]).toBe(`http://servico:8000/saneamento/api/saneamentos/${ID}/arquivos/base_sanitizada.xlsx`);
     expect(r.headers.get("content-disposition")).toContain("base_sanitizada.xlsx");
     expect(r.headers.get("x-interno")).toBeNull();
+    const forwarded = servico.mock.calls[0][1].headers as Headers;
+    expect(forwarded.get("authorization")).toBe("Bearer test-access-token");
+    expect(forwarded.get("x-internal-token")).toBeNull();
+    expect(forwarded.get("x-user-role")).toBeNull();
     expect(await r.text()).toBe("xlsx");
     servico.mockResolvedValue(Response.json({ id: ID, status: "na_fila" }, { status: 202 }));
     const iniciado = await POST(
@@ -92,6 +99,15 @@ describe("proxy /api/saneamento", () => {
 });
 
 describe("porta de saneamento", () => {
+  it("envia o token e recusa downloads fora das rotas permitidas", async () => {
+    const fetcher = vi.fn().mockResolvedValue(Response.json({ status: "ok" }));
+    vi.stubGlobal("fetch", fetcher);
+    const porta = criarPortaSaneamento();
+    await porta.saude();
+    expect((fetcher.mock.calls[0][1].headers as Headers).get("authorization")).toBe("Bearer test-access-token");
+    await expect(porta.baixar({ nome: "manifest.json", url: "/api/saneamento/saneamentos/../../secret" })).rejects.toMatchObject({ codigo: "RESPOSTA_INVALIDA" });
+    expect(fetcher).toHaveBeenCalledTimes(1);
+  });
   it("lê a resposta real do serviço e aponta os downloads para o proxy", () => {
     const s = lerSaneamento(CONCLUIDO);
     expect(s.numeros).toMatchObject({ materiaisAntes: 23554, materiaisDepois: 21129, gruposConsolidados: 1803, paresParaRevisao: 59874, verificacaoValida: true });
@@ -107,7 +123,7 @@ describe("porta de saneamento", () => {
       .mockResolvedValueOnce(Response.json({ detail: "envie uma planilha .xlsx ou .csv" }, { status: 400 }));
     vi.stubGlobal("fetch", fetcher);
     const porta = criarPortaSaneamento();
-    await expect(porta.saude()).rejects.toMatchObject({ codigo: "NAO_CONFIGURADO", message: expect.stringContaining("SANEAMENTO_URL") });
+    await expect(porta.saude()).rejects.toMatchObject({ codigo: "NAO_CONFIGURADO", message: expect.stringContaining("administrador") });
     await expect(porta.enviarArquivo(new File(["x"], "a.txt"))).rejects.toMatchObject({ message: "Envie uma planilha .xlsx ou .csv." });
     expect(fetcher.mock.calls[1][0]).toBe("/api/saneamento/arquivos");
     expect(fetcher.mock.calls[1][1].body).toBeInstanceOf(FormData);
@@ -135,6 +151,7 @@ describe("tela de saneamento", () => {
       cadastro: { checarDuplicidade: resto, cadastrar: resto, usarCodigo: resto },
       lote: { processar: resto, exemplo: () => null },
       saneamento: {
+        baixar: vi.fn(),
         saude: async () => ({ versao: "0.8.0", provedorPadrao: "claude", chaveConfigurada: true }),
         enviarArquivo: async (f: File) => ({ caminho: `runs/uploads/x/${f.name}`, nome: f.name, bytes: 2_640_359 }),
         iniciar: vi.fn(),
@@ -194,12 +211,12 @@ describe("tela de saneamento", () => {
   it("avisa quando o serviço não está configurado", async () => {
     render(
       <PortasProvider
-        portas={portas({ saude: async () => Promise.reject(new ErroPorta("NAO_CONFIGURADO", "O serviço de saneamento não está configurado. Defina SANEAMENTO_URL no servidor do frontend.")) })}
+        portas={portas({ saude: async () => Promise.reject(new ErroPorta("NAO_CONFIGURADO", "O serviço de saneamento não está configurado. Defina GATEWAY_URL no servidor do frontend.")) })}
       >
         <SaneamentoBase />
       </PortasProvider>,
     );
-    expect(await screen.findByText(/Defina SANEAMENTO_URL/)).toBeInTheDocument();
+    expect(await screen.findByText(/Defina GATEWAY_URL/)).toBeInTheDocument();
     expect(screen.getByLabelText(/^Base de materiais/)).toBeDisabled();
   });
 });

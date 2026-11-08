@@ -37,10 +37,10 @@ mock de saneamento.
 
 1. Suba o serviço na pasta dele: `uv run saneamento api`. Ele responde em `http://127.0.0.1:8000`; para
    o modo com agente, o serviço precisa de `CLAUDE_API_KEY` (ou `OPENAI_API_KEY`) no `.env` dele.
-2. Suba o front apontando para o serviço:
+2. Configure SANEAMENTO_SERVICE_URL e INTERNAL_SERVICE_TOKEN no gateway e o mesmo token no serviço. Suba o front apontando para o gateway:
 
    ```bash
-   SANEAMENTO_URL=http://127.0.0.1:8000 npm run dev    # http://localhost:3000/saneamento
+   GATEWAY_URL=http://127.0.0.1:8080 npm run dev    # http://localhost:3000/saneamento
    ```
 
 Na tela:
@@ -49,7 +49,7 @@ Na tela:
 - aperte **Sanitizar**. A tela mostra cada passo do agente e, no fim, os números, os quatro arquivos
   para baixar e a resposta do agente.
 
-O navegador fala só com o próprio frontend: o proxy `/api/saneamento/*` repassa para `SANEAMENTO_URL`
+O navegador fala só com o próprio frontend: o proxy `/api/saneamento/*` repassa para `GATEWAY_URL/saneamento/api/*`, com bearer token Cognito User
 ([`docs/api.md`](docs/api.md)).
 
 ### Pelo Compose do DogMode

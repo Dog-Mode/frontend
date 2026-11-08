@@ -57,11 +57,10 @@ tested standalone image through the parent-owned ECS Express infrastructure.
 |---|---|---|
 | `FRONTEND_DATA_MODE` | `mock` | `mock`: challenge data in the browser, nothing reaches a backend. `api`: cadastro-service through the gateway |
 | `GATEWAY_URL` | empty | Gateway base URL for the `/api/gw` proxy. Empty answers 503 `GATEWAY_NAO_CONFIGURADO` |
-| `SANEAMENTO_URL` | empty | saneamento-service API base URL for the `/api/saneamento` proxy (cleansing screen, both modes). Empty answers 503 `SANEAMENTO_NAO_CONFIGURADO` |
 | `PORT` | `3000` | Server port |
 
 Read at request time by `src/lib/config.ts` (never inlined at build), so one image serves both modes.
-No secret lives here: the user's bearer token comes from the browser session (Cognito login is card F7).
+Both proxies use GATEWAY_URL; Saneamento requires the same User session, including downloads. No secret lives here: the user's bearer token comes from the browser session (Cognito login is card F7).
 
 ## Conventions
 

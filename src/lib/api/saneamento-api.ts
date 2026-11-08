@@ -19,7 +19,8 @@ import {
   type SaudeSaneamento,
   type StatusSaneamento,
 } from "@/lib/api/tipos";
-import { ARQUIVOS_SANEAMENTO } from "@/lib/saneamento/rotas";
+import { ARQUIVOS_SANEAMENTO, rotaSaneamentoPermitida } from "@/lib/saneamento/rotas";
+import { obterToken } from "@/lib/auth/sessao";
 
 const BASE = "/api/saneamento";
 const STATUS: readonly StatusSaneamento[] = ["na_fila", "executando", "concluido", "interrompido", "erro"];
@@ -133,8 +134,10 @@ async function falha(resposta: Response): Promise<ErroPorta> {
   }
   const proprio = objeto(objeto(corpo)?.erro);
   if (proprio?.codigo === "SANEAMENTO_NAO_CONFIGURADO") {
-    return new ErroPorta("NAO_CONFIGURADO", "O serviço de saneamento não está configurado. Defina SANEAMENTO_URL no servidor do frontend.");
+    return new ErroPorta("NAO_CONFIGURADO", "O serviço de saneamento ainda não está disponível. Contate o administrador.");
   }
+  if (resposta.status === 401) return new ErroPorta("NAO_AUTENTICADO", "Sessão ausente ou vencida. Entre novamente.");
+  if (resposta.status === 403) return new ErroPorta("PROIBIDO", "Seu usuário não tem permissão para esta operação.");
   if (resposta.status === 502 || resposta.status === 503 || resposta.status === 504) {
     return new ErroPorta("INDISPONIVEL", "O serviço de saneamento não respondeu. Confira se ele está no ar e tente de novo.");
   }
@@ -148,7 +151,7 @@ async function falha(resposta: Response): Promise<ErroPorta> {
 async function chamar<T>(caminho: string, ler: (corpo: unknown) => T, init?: RequestInit): Promise<T> {
   let resposta: Response;
   try {
-    resposta = await fetch(`${BASE}/${caminho}`, { cache: "no-store", ...init });
+    resposta = await requisitar(`${BASE}/${caminho}`, init);
   } catch (e) {
     if (e instanceof DOMException && e.name === "AbortError") throw e;
     throw new ErroPorta("INDISPONIVEL", "Sem conexão com o servidor do frontend.");
@@ -157,8 +160,29 @@ async function chamar<T>(caminho: string, ler: (corpo: unknown) => T, init?: Req
   return ler(await resposta.json());
 }
 
+async function requisitar(url: string, init?: RequestInit): Promise<Response> {
+  const headers = new Headers(init?.headers);
+  const token = await obterToken();
+  if (token) headers.set("Authorization", `Bearer ${token}`);
+  return fetch(url, { cache: "no-store", ...init, headers });
+}
+
 export function criarPortaSaneamento(): PortaSaneamento {
   return {
+    async baixar(arquivo) {
+      const path = arquivo.url.slice(BASE.length + 1).split("/");
+      if (!arquivo.url.startsWith(`${BASE}/`) || !rotaSaneamentoPermitida("GET", path)
+          || path[2] !== "arquivos" || path[3] !== arquivo.nome)
+        throw invalida("arquivo");
+      const response = await requisitar(arquivo.url);
+      if (!response.ok) throw await falha(response);
+      const url = URL.createObjectURL(await response.blob());
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = arquivo.nome;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    },
     saude: (sinal) => chamar("saude", lerSaude, { signal: sinal }),
     enviarArquivo(arquivo, sinal) {
       const form = new FormData();

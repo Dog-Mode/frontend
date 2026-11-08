@@ -296,6 +296,7 @@ export interface PassoAgente {
 }
 
 export interface PortaSaneamento {
+  baixar(arquivo: ArquivoSaida): Promise<void>;
   saude(sinal?: AbortSignal): Promise<SaudeSaneamento>;
   enviarArquivo(arquivo: File, sinal?: AbortSignal): Promise<ArquivoEnviado>;
   iniciar(pedido: PedidoSaneamento): Promise<Saneamento>;

@@ -24,15 +24,6 @@ export function urlGateway(): string | null {
   return valor || null;
 }
 
-/**
- * SANEAMENTO_URL: base URL of the saneamento-service HTTP API, e.g. http://127.0.0.1:8000. Read by the
- * /api/saneamento proxy; empty answers 503, and the cleansing screen says how to configure it.
- */
-export function urlSaneamento(): string | null {
-  const valor = (process.env.SANEAMENTO_URL ?? "").trim().replace(/\/+$/, "");
-  return valor || null;
-}
-
 export function configPublica(): ConfigPublica {
   return testePdmLocal() ? { modo: "api", testePdmLocal: true } : { modo: modoDados() };
 }
