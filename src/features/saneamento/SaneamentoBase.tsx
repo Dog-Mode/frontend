@@ -198,7 +198,7 @@ export function SaneamentoBase() {
         <div>
           <h1 className="type-h1 text-text">Saneamento da base</h1>
           <p className="mt-1 max-w-[72ch] text-body text-muted">
-            Compare a base de materiais com a PDM, consolide os cadastros duplicados e baixe a base sanitizada com o mapa de códigos e a fila de
+            Compare a base de materiais com a PDM, revise propostas de consolidação e baixe a base sanitizada com o mapa de códigos e a fila de
             revisão humana.
           </p>
         </div>
@@ -294,7 +294,7 @@ export function SaneamentoBase() {
             <span className="text-caption text-muted">
               {base.fase !== "enviado" || pdm.fase !== "enviado"
                 ? "Selecione a base e a PDM para sanitizar."
-                : "Na base completa (cerca de 23 mil materiais), leva uns 2 minutos."}
+                : "O tempo varia conforme o tamanho da base e a capacidade disponível. Acompanhe a execução nesta tela."}
             </span>
           </div>
         </section>
