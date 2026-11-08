@@ -3,6 +3,9 @@
 import { avaliarAtributo, type EstadoAplicabilidade } from "@/lib/pdm/aplicabilidade";
 import type { AtributoPdm, ClassePdm, ValoresAtributos } from "@/lib/pdm/types";
 
+/** Pending item and answer key for the subtype (noun or qualifier) of classes that need one. */
+export const CHAVE_SUBTIPO = "SUBTIPO";
+
 export interface Subtipos {
   /** "QUALIFICADOR" for PDM100-like classes, "SUBSTANTIVO" for umbrella classes (PDM050, PDM110). */
   tipo: "QUALIFICADOR" | "SUBSTANTIVO";

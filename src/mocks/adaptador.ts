@@ -9,16 +9,19 @@ import type {
   CodigoUsado,
   DiferenteDe,
   Especificacao,
+  LinhaPlanilha,
   MaterialBase,
   Portas,
   RegistroCadastrado,
   ResultadoDuplicidade,
+  ResultadoLinha,
   Solicitacao,
 } from "@/lib/api/tipos";
 import { ErroPorta } from "@/lib/api/tipos";
 import type { Pdm } from "@/lib/pdm/types";
 import { buscarClasses } from "@/mocks/busca-classes";
 import { checar, type RegistroMock } from "@/mocks/duplicidade";
+import { processarLinha } from "@/mocks/lote";
 
 /** Identity the gateway would forward; here it is a fixed, clearly simulated user. */
 export const USUARIO_MOCK = "cadastrista.simulada";
@@ -171,15 +174,7 @@ export function criarPortasMock(): Portas {
         if (!e.ncm) throw new ErroPorta("NCM_PENDENTE", "O NCM depende do fiscal. Cadastro bloqueado até a definição.");
         const base = await carregarBase();
         await esperar(500);
-        const codigo = gerarCodigo(base);
-        const registro = registroDe(codigo, e, s);
-        base.push({
-          material: Object.fromEntries(Object.entries(registro).map(([k, c]) => [k, c.valor])) as unknown as MaterialBase,
-          idPdm: e.classe.id,
-          textoBusca: e.descricaoLonga,
-          registroReal: false,
-          atributos: { ...e.valores, ...(e.fabricante ? { FABRICANTE: e.fabricante } : {}) },
-        });
+        const registro = gravar(base, e, s);
         checagens.delete(checagem);
         return {
           registro,
@@ -199,5 +194,67 @@ export function criarPortasMock(): Portas {
         return { codigo, responsavel: USUARIO_MOCK, registradoEm: new Date().toISOString(), justificativa };
       },
     },
+    lote: {
+      async processar(linha: LinhaPlanilha, complemento, sinal): Promise<ResultadoLinha> {
+        const [pdm, base] = await Promise.all([carregarPdm(), carregarBase()]);
+        await esperar(8 + Math.random() * 14, sinal);
+        const checagem = novoId("LOT");
+        const { gravar: deveGravar, ...r } = await processarLinha(linha, complemento, { pdm, base, checagem });
+        if (r.checagem) checagens.set(checagem, r.checagem);
+        if (deveGravar && r.especificacao) {
+          // The spreadsheet is the cadastrista's own batch: a complete, unique row is written
+          // like "Cadastrar material" in the individual screen, with the same evidence trail.
+          const registro = gravar(base, r.especificacao, solicitacaoDaLinha(linha));
+          const codigo = registro.CODIGO_MATERIAL.valor;
+          return { ...r, codigo, mensagem: `Código ${codigo}` };
+        }
+        const codigo = r.checagem?.tipo === "JA_EXISTE" ? r.checagem.candidato.material.CODIGO_MATERIAL : null;
+        return { ...r, codigo };
+      },
+      exemplo: () =>
+        import("@/mocks/dados/pedidos.json").then((m) =>
+          (m.default.pedidos as PedidoJson[]).map((p, i) => ({
+            linha: i + 2,
+            id: p.id,
+            centro: p.centro ?? "",
+            area: p.area ?? "",
+            canal: p.canal ?? "PLANILHA",
+            urgencia: p.urgencia ?? "NORMAL",
+            texto: p.texto ?? "",
+            tipoAnexo: p.tipoAnexo ?? "",
+            conteudoAnexo: p.conteudoAnexo ?? "",
+          })),
+        ),
+    },
   };
+}
+
+interface PedidoJson {
+  id: string;
+  centro: string | null;
+  area: string | null;
+  canal: string | null;
+  urgencia: string | null;
+  texto: string | null;
+  tipoAnexo: string | null;
+  conteudoAnexo: string | null;
+}
+
+export function solicitacaoDaLinha(l: LinhaPlanilha): Solicitacao {
+  const urgencia = l.urgencia === "ALTA" || l.urgencia === "EMERGENCIAL" ? l.urgencia : "NORMAL";
+  return { centro: l.centro, area: l.area, urgencia, justificativa: l.texto, anexo: null };
+}
+
+/** Writes a material into the in-memory base so later checks find it; returns the base row. */
+function gravar(base: RegistroMock[], e: Especificacao, s: Solicitacao): RegistroCadastrado {
+  const codigo = gerarCodigo(base);
+  const registro = registroDe(codigo, e, s);
+  base.push({
+    material: Object.fromEntries(Object.entries(registro).map(([k, c]) => [k, c.valor])) as unknown as MaterialBase,
+    idPdm: e.classe.id,
+    textoBusca: e.descricaoLonga,
+    registroReal: false,
+    atributos: { ...e.valores, ...(e.fabricante ? { FABRICANTE: e.fabricante } : {}) },
+  });
+  return registro;
 }

@@ -1,0 +1,108 @@
+ID_PEDIDO,DATA_SOLICITACAO,CENTRO,AREA_SOLICITANTE,CANAL,URGENCIA,TEXTO_SOLICITACAO,TIPO_ANEXO,CONTEUDO_ANEXO
+SC-202600001,2026-07-26,1300 - TERMINAL PORTUARIO,ALMOXARIFADO,PORTAL,NORMAL,favor cadastrar bucha excentrico britador conico RAPTOR 450 flsmidth 1626003064 bronze tm23 para a parada programada,,
+SC-202600002,2026-09-17,9000 - CD CENTRAL,PRODUCAO,EMAIL,NORMAL,Segue ficha técnica em anexo.,FICHA TECNICA,"FICHA TÉCNICA
+Produto: Retentor
+Diametro eixo: 60 mm
+Diametro alojamento: 80 mm
+Largura: 15mm
+Tipo: ba
+Fabricante: FREUDENBERG"
+SC-202600003,2026-08-31,2100 - UTE SERRA AZUL,ALMOXARIFADO,PORTAL,NORMAL,precisamos de retentor 75 mm 100 mm 13 mm ba nbr pra bomba da barragem,,
+SC-202600004,2026-09-21,2200 - PCH RIO CLARO,PCM,EMAIL,NORMAL,"Item novo, ficha do fornecedor anexa.",FICHA TECNICA,"FICHA TÉCNICA
+Produto: Parafuso Sextavado Interno
+Tipo cabeca: cilindrica
+Bitola: M14
+Comprimento: 120 mm
+Classe: a4-70
+Material: aco inox 316
+Acabamento: NATURAL"
+SC-202600005,2026-10-14,1200 - USINA DE BENEFICIAMENTO,PCM,PORTAL,NORMAL,"Favor cadastrar cabo elétrico flexivel 1,5mm2 1 450/750v pvc azul para o painel do ccm 3",,
+SC-202600006,2026-06-17,9000 - CD CENTRAL,ALMOXARIFADO,PLANILHA,NORMAL,Segue ficha técnica em anexo.,FICHA TECNICA,"FICHA TÉCNICA
+Produto: Revestimento
+Aplicação: moinho bolas
+Equipamento: MB 5.0X7.6
+Fabricante: metso
+Código do fabricante: N59815007
+Material: aco liga"
+SC-202600007,2026-07-01,1100 - MINA SERRA AZUL,PRODUCAO,PLANILHA,EMERGENCIAL,favor cadastrar disco abrasivo flap 115mm aco carbono e inox 80 para a correia TC-04,,
+SC-202600008,2026-07-28,1200 - USINA DE BENEFICIAMENTO,UTILIDADES,PLANILHA,NORMAL,"Bom dia,
+
+Preciso que seja cadastrado retentor, com as seguintes características:
+- Diametro eixo: 120 mm
+- Diametro alojamento: 142 mm
+- Largura: 12mm
+- Tipo: basl
+- Material: fkm (viton)
+
+Att,
+Fernanda",,
+SC-202600009,2026-06-11,1100 - MINA SERRA AZUL,ALMOXARIFADO,PLANILHA,EMERGENCIAL,"Item novo, ficha do fornecedor anexa.",FICHA TECNICA,"FICHA TÉCNICA
+Produto: Filtro Separador Ar/Óleo
+Aplicação: compressor
+Fabricante: mann
+Código do fabricante: LE 1380"
+SC-202600010,2026-10-05,1200 - USINA DE BENEFICIAMENTO,SUPRIMENTOS,PORTAL,NORMAL,Preciso cadastrar filtro combustivel perfuratriz fram g2021 para reposição de estoque,,
+SC-202600011,2026-09-07,2200 - PCH RIO CLARO,ALMOXARIFADO,PLANILHA,NORMAL,Precisamos de parafuso sextavado metrica fina 180 mm 8.8 aco carbono galvanizado a fogo din 933 para a correia tc-04,,
+SC-202600012,2026-08-31,2100 - UTE SERRA AZUL,ALMOXARIFADO,EMAIL,ALTA,Cadastrar filtro hidraulico unidade hidraulica hydac 0158 d 058 bn4hc para a próxima preventiva,,
+SC-202600013,2026-07-19,1200 - USINA DE BENEFICIAMENTO,PCM,EMAIL,EMERGENCIAL,"Item luva eixo METSO MM1830058 do MM400, peça nova, equipamento recém-chegado",,
+SC-202600014,2026-09-27,9000 - CD CENTRAL,UTILIDADES,PLANILHA,NORMAL,"Boa tarde,
+
+Preciso que seja cadastrado válvula borboleta, com as seguintes características:
+- Diâmetro nominal: 10"" (DN 250)
+- Tipo corpo: wafer
+- Material do corpo: aco inox fundido a351 cf8m
+- Material disco: aco inox fundido a351 cf8m
+- Vedacao sede: epdm
+- Acionamento: ATUADOR ELETRICO
+
+Grato,
+Marcos",,
+SC-202600015,2026-06-02,2100 - UTE SERRA AZUL,SUPRIMENTOS,PORTAL,NORMAL,favor cadastrar mandibula movel BRITADOR MANDIBULA CJ412 SANDVIK 145.5321-72 para a próxima preventiva,,
+SC-202600016,2026-08-16,1100 - MINA SERRA AZUL,PRODUCAO,PLANILHA,EMERGENCIAL,"Novo item, linha do catálogo abaixo.",CATALOGO FORNECEDOR,"Generic | Ball valve | 1POL, 150#, A216 WCB, RF flanged, reduced bore, metal-metal, lever"
+SC-202600017,2026-08-06,1200 - USINA DE BENEFICIAMENTO,MANUTENCAO MECANICA,PORTAL,NORMAL,Cadastrar parafuso sextavado metrica grossa m24 80 mm 10.9 aco carbono sem acabamento din 933 pro britador primário,,
+SC-202600018,2026-10-17,9000 - CD CENTRAL,PCM,PORTAL,NORMAL,"Bom dia,
+
+Solicito o cadastro de viga, com as seguintes características:
+- Aplicação: peneira vibratoria
+- Equipamento: LH 8X20
+- Fabricante: METSO
+- Código do fabricante: MM3318364
+
+Grato,
+Sérgio",,
+SC-202600019,2026-06-30,1200 - USINA DE BENEFICIAMENTO,MANUTENCAO MECANICA,PORTAL,NORMAL,"Boa tarde,
+
+Solicito o cadastro de pistao, com as seguintes características:
+- Aplicação: PERFURATRIZ
+- Equipamento: FLEXIROC T45
+- Fabricante: epiroc
+- Código do fabricante: 2259 7129 12
+
+Grato,
+Rafael",,
+SC-202600020,2026-06-04,1300 - TERMINAL PORTUARIO,PCM,EMAIL,NORMAL,"Boa tarde,
+
+Peço por favor cadastrar mangueira hidráulica montada, com as seguintes características:
+- Norma: EN 856 4SP
+- Diâmetro interno: 1/2 pol
+- Pressão de trabalho: 6.000 psi
+- Comprimento: 500 mm
+- Terminal a: femea curva 45 graus jic
+- Terminal b: FEMEA RETA ORFS
+- Material terminais: ACO CARBONO ZINCADO
+
+Grato,
+Juliana",,
+SC-202600021,2026-06-02,1200 - USINA DE BENEFICIAMENTO,ADMINISTRATIVO,PORTAL,NORMAL,"Cadeira de escritório giratória com braço, para a sala de controle",,
+SC-202600022,2026-09-27,1200 - USINA DE BENEFICIAMENTO,PCM,EMAIL,ALTA,preciso cadastrar parafuso sextavado interno escareada M6 20 mm A4-70 aco inox 316 natural pro britador primário,,
+SC-202600023,2026-08-27,2100 - UTE SERRA AZUL,SUPRIMENTOS,PLANILHA,NORMAL,"Peça bucha CATERPILLAR 879-7407 do 6030, conforme manual do equipamento",,
+SC-202600024,2026-09-10,1200 - USINA DE BENEFICIAMENTO,UTILIDADES,PORTAL,ALTA,Segue ficha técnica em anexo.,FICHA TECNICA,"FICHA TÉCNICA
+Produto: Parafuso Sextavado
+Rosca: metrica grossa
+Bitola: M10
+Comprimento: 30 mm
+Classe: 8.8
+Material: aco carbono
+Acabamento: GALVANIZADO A FOGO
+Norma: din 931"
+SC-202600025,2026-10-14,2200 - PCH RIO CLARO,UTILIDADES,PLANILHA,NORMAL,"Precisamos de junta espiralada 12"" (dn 300) 300# aco inox 316 grafite flexivel com anel interno para a parada programada",,

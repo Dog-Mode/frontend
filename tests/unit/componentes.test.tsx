@@ -21,6 +21,7 @@ function portasFalsas(): Portas {
     pdm: { carregar: async () => pdm },
     buscaClasses: { buscar: async (texto) => buscarClasses(pdm.classes, texto) },
     cadastro: { checarDuplicidade: vi.fn(), cadastrar: vi.fn(), usarCodigo: vi.fn() },
+    lote: { processar: vi.fn(), exemplo: () => null },
   };
 }
 
