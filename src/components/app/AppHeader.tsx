@@ -30,7 +30,7 @@ export function AppHeader() {
   const portas = usePortas();
   return (
     <header className="sticky top-0 z-30 h-(--header-h) border-b border-line bg-bg/95 backdrop-blur-sm">
-      <div className="mx-auto flex h-full max-w-[1320px] items-center gap-4 px-4 md:gap-6 md:px-6">
+      <div className="mx-auto flex h-full max-w-[1320px] items-center gap-2 px-4 sm:gap-4 md:gap-6 md:px-6">
         <Link href="/cadastro" className="flex items-center gap-2.5 rounded-1" aria-label="Materiais: início">
           <Marca />
           <span className="type-h3 hidden text-text sm:inline">Materiais</span>
@@ -43,7 +43,7 @@ export function AppHeader() {
                 key={item.href}
                 href={item.href}
                 aria-current={ativo ? "page" : undefined}
-                className={`relative flex items-center px-2.5 text-body font-semibold transition-colors duration-(--d-fast) ${
+                className={`relative flex items-center px-1.5 text-body font-semibold transition-colors duration-(--d-fast) sm:px-2.5 ${
                   ativo ? "text-text" : "text-muted hover:text-text"
                 }`}
               >
@@ -53,7 +53,7 @@ export function AppHeader() {
             );
           })}
         </nav>
-        <div className="ml-auto flex items-center gap-3">
+        <div className="ml-auto flex items-center gap-2 sm:gap-3">
           {portas?.modo === "mock" && !SEM_MOCK.some((p) => caminho?.startsWith(p)) ? (
             <span
               className="inline-flex h-7 items-center gap-1.5 rounded-1 border border-warn/50 bg-warn-wash px-2 text-caption font-semibold text-warn"
