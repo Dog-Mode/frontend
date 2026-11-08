@@ -26,9 +26,11 @@ npm run dev            # http://localhost:3000/cadastro
 FRONTEND_DATA_MODE=api GATEWAY_URL=http://127.0.0.1:8080 npm run dev
 ```
 
-O gateway exige token Cognito. Enquanto o login no navegador (card F7) não existe, as chamadas voltam
-401 e a tela avisa "Sessão ausente ou vencida". Classe PDM e busca de classe continuam no mock nos dois
-modos, porque nenhum serviço as expõe ainda.
+O gateway exige access token Cognito do grupo User. Configure as quatro variáveis públicas de
+login em `.env.example` com as saídas do stack Cognito e a origem exata da aplicação. Use Entrar/Sair
+no cabeçalho; callback `/auth/callback`, saída `/auth/logout`. Senhas ficam no Cognito e tokens
+na sessão da aba. O gateway continua responsável pela autorização. Sem configuração, o login
+fica indisponível e chamadas reais falham fechadas. Veja [contrato HTTP](docs/api.md).
 
 ### Saneamento da base (saneamento-service)
 

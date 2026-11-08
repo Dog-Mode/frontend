@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { ThemeToggle } from "@/components/app/ThemeToggle";
+import { SessionControls } from "@/components/app/SessionControls";
 import { usePortas } from "@/lib/api/portas";
 
 const NAV = [
@@ -64,6 +65,7 @@ export function AppHeader() {
             </span>
           ) : null}
           <ThemeToggle />
+          <SessionControls />
         </div>
       </div>
     </header>

@@ -31,6 +31,17 @@ redireciona para `/logout` do Cognito com `client_id` e `logout_uri`. A validaç
 pode aceitar access tokens já emitidos por até 15 minutos mais 30 segundos de tolerância. Fechar a
 aba remove o armazenamento local, mas não encerra por si só o cookie de login do Cognito.
 
+## Páginas de login
+
+`/auth/callback` consome a resposta OAuth uma única vez, remove code/state da URL antes da troca,
+valida o nonce e volta a `/cadastro`. Erros exibem nova tentativa sem criar sessão. As páginas
+`/auth/*` enviam `Referrer-Policy: no-referrer`. `/auth/logout` confirma a limpeza da sessão local.
+O cabeçalho oferece Entrar/Sair quando a configuração está disponível; sem configuração, o modo
+mock continua utilizável. As senhas são digitadas somente no Cognito.
+
+Verificação local: 143 testes unitários, typecheck, lint e build passaram; três testes Chromium
+cobrem o fluxo com o servidor OAuth simulado (não substituem a verificação real no Cognito).
+
 ## Proxy `/api/saneamento`
 
 A tela de saneamento usa o saneamento-service nos dois modos de dados (não há mock de saneamento).
@@ -81,7 +92,7 @@ O proxy acrescenta `/saneamento/api` ao caminho: `/api/saneamento/saude` vai par
 
 ## PDM em modo API
 
-`GET /api/gw/v1/pdm` l? o schema do cadastro-service; `GET /api/gw/v1/pdm/classes?q=...&limite=10` recupera hip?teses com BM25 do Rag-Tools. Requer sess?o User do gateway. Scores s?o relev?ncia, n?o probabilidade; nenhum erro retorna mocks. O schema vem do PDM carregado pelo servi?o, sem importar cat?logo sint?tico. `fonte.linha=0` indica que a linha original da planilha n?o foi disponibilizada e `regras=[]` n?o fornece as regras globais do workbook. O login Cognito no navegador continua depend?ncia F7; os testes de adapter usam fetch simulado e n?o provam uma sess?o real.
+`GET /api/gw/v1/pdm` l? o schema do cadastro-service; `GET /api/gw/v1/pdm/classes?q=...&limite=10` recupera hip?teses com BM25 do Rag-Tools. Requer sess?o User do gateway. Scores s?o relev?ncia, n?o probabilidade; nenhum erro retorna mocks. O schema vem do PDM carregado pelo servi?o, sem importar cat?logo sint?tico. `fonte.linha=0` indica que a linha original da planilha n?o foi disponibilizada e `regras=[]` n?o fornece as regras globais do workbook. O login Cognito usa a sessão compartilhada F7; os testes de adapter usam fetch simulado e não provam uma sessão real.
 
 ## Preview local PDM
 
