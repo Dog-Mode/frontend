@@ -5,7 +5,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 async function abrirLote(page: Page) {
   await page.goto("/cadastro");
-  await expect(page.getByText("Dados simulados")).toBeVisible();
+  await expect(page.locator('header[data-modo="mock"]')).toBeAttached();
   await page.getByRole("tab", { name: "Lote" }).click();
 }
 

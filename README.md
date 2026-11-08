@@ -13,7 +13,7 @@ Requer Node 24 (`.nvmrc`).
 ### Com mock (padrão)
 
 Não precisa de backend. Busca de classe, base de materiais e gravação usam os dados reais do desafio
-(PDM, amostra da base e pedidos), e a tela mostra a etiqueta **Dados simulados**.
+(PDM, amostra da base e pedidos). A tela não exibe selo de modo; o modo ativo aparece em `GET /api/config`.
 
 ```bash
 npm ci

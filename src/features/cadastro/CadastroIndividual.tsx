@@ -76,7 +76,7 @@ export function CadastroIndividual() {
   useEffect(() => () => controle.current?.abort(), []);
 
   const bloqueioCadastro = !derivado.solicitacaoCompleta
-    ? "Complete os dados da solicitação (etapa 1) para cadastrar."
+    ? "Complete os dados de cadastro (etapa 1) para cadastrar."
     : derivado.ncm && derivado.ncm.estado !== "derivado"
       ? "NCM aguardando definição: o cadastro fica bloqueado até o fiscal decidir."
       : null;
@@ -135,7 +135,7 @@ export function CadastroIndividual() {
           <>
             <SpecStrip segmentos={segs} longa={derivado.longa} curta={derivado.curta} />
 
-            <Etapa numero={1} titulo="Dados da solicitação" descricao="Quem pede, onde será usado e por quê." concluida={solicitacaoOk}>
+            <Etapa numero={1} titulo="Dados de cadastro" descricao="Quem pede, onde será usado e por quê." concluida={solicitacaoOk}>
               <SolicitacaoSection dados={estado.solicitacao} despachar={despachar} />
             </Etapa>
 
