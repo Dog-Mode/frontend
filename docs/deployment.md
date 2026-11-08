@@ -1,0 +1,60 @@
+# AWS deployment
+
+The pipeline lives in `.github/workflows/ci.yml`. Existing Node/npm verification and Playwright flows
+run without AWS credentials. A separate job builds and checks the production Docker image; deployment
+requires both jobs to pass and loads that exact image artifact. Official actions are commit-pinned.
+No separate Python or Bash CI/CD helpers are used.
+
+## Runtime
+
+Next.js 16 runs unchanged through its existing standalone Dockerfile, behind ECS Express Mode's
+managed HTTPS load balancer. Infrastructure is owned by DogMode's `infra/frontend-ecs/`, tracked in
+parent issue #88. This is separate from the earlier static Amplify hosting check.
+
+The initial deployment uses `FRONTEND_DATA_MODE=mock`, with no `GATEWAY_URL` and no application AWS
+task permissions. The UI's simulated-data label and browser-session storage behavior still apply.
+Browser/Cognito integration remains F7 and ready-service integration remains parent #78.
+
+## Public repository variables
+
+| Variable | Source |
+| --- | --- |
+| `AWS_REGION` | Verified deployment region (`us-east-1`) |
+| `AWS_ACCOUNT_ID` | Verified team account |
+| `AWS_ROLE_ARN` | Runtime stack `DeployRoleArn` output |
+| `FRONTEND_STACK_NAME` | Frontend runtime CloudFormation stack |
+
+AWS credentials are short-lived GitHub OIDC sessions; no AWS access-key secrets are stored. Normal
+trust and deployment permit only this repository's main branch. First live verification can
+temporarily enable exact `refs/heads/feat/frontend_ci_cd` through stack `BootstrapRef` and repository
+variable `FRONTEND_BOOTSTRAP_REF`; remove both before task completion.
+
+## Release and rollback
+
+The workflow rejects stale queued source revisions, verifies the image's source label, publishes a
+unique immutable ECR tag/digest and updates only `FrontendImageDigest`. It uses the current template
+and previous values for every other parameter, refusing any change beyond the Express service.
+Deployment is serialized and an active rollout is never cancelled by a newer push.
+
+A release requires successful CloudFormation/ECS stabilization, expected active image/scaling/health
+configuration, valid public HTTPS, the application page, explicit mock config and fail-closed proxy.
+A failed update, rollback or wrong image fails the workflow. PR jobs never receive OIDC permission.
+
+For rollback, use the parent infrastructure guide to redeploy a previously verified ECR digest through
+an image-only CloudFormation change set. Preserve other parameters and do not update ECS directly.
+Do not run the old Amplify setup publisher against this application.
+
+## Verification and limits
+
+The existing production image built locally on Node 24 and Next.js 16.4.5. Typecheck, lint and all
+95 unit tests passed inside the build container. Production npm audit reported zero findings; the
+full install reported eight moderate development-dependency findings. No dependency versions changed.
+
+Container checks passed non-root execution, `/health`, `/api/config`, `/cadastro` and unconfigured
+gateway 503. Idle memory was approximately 49 MiB under a 0.25 CPU/1 GiB container limit; this is not
+a load test. The browser suite remains in CI; no local browser was installed for this task.
+
+The updated workflow's first GitHub/OIDC deployment is still pending. Frontend issue #12 and parent
+issue #88 remain In Progress until the complete scope is verified and requested source delivery is
+merged. Fargate, ALB, logs/metrics, ECR and CI artifacts consume compute/storage or traffic; no
+production availability, authentication or live-backend integration is claimed by a mock release.

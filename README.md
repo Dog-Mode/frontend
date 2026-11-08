@@ -41,3 +41,10 @@ npm run verificar      # tipos, lint e testes de componente (Vitest)
 npm run build
 npm run test:e2e       # fluxos no navegador (Playwright), modo mock
 ```
+
+## CI/CD
+
+O workflow único em `.github/workflows/ci.yml` executa os testes e verifica a imagem de produção.
+O deploy confiável de `main` usa OIDC e a mesma imagem testada no ECS Express, com HTTPS gerenciado.
+Configuração, verificação inicial pendente e limites: [`docs/deployment.md`](docs/deployment.md).
+O primeiro ambiente usa dados simulados; login e integração real com a API continuam separados.

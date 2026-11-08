@@ -47,6 +47,10 @@ npm run dados:mock         # regenerate src/mocks/dados from the ETL SQLite (par
 docker build -t dogmode-frontend .
 ```
 
+CI/CD: `.github/workflows/ci.yml`; AWS variables, release checks and limits are in
+[`docs/deployment.md`](docs/deployment.md). PR jobs have no AWS credentials; trusted main deploys the
+tested standalone image through the parent-owned ECS Express infrastructure.
+
 ## Configuration
 
 | Variable | Default | Meaning |
