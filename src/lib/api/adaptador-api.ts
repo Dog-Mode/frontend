@@ -9,7 +9,7 @@
 
 import createClient from "openapi-fetch";
 
-import type { paths } from "@/lib/api/gerado/cadastro-service";
+import type { components, paths } from "@/lib/api/gerado/cadastro-service";
 import {
   lerCriado,
   lerErro,
@@ -25,11 +25,14 @@ import {
   type Candidato,
   type Especificacao,
   type MaterialBase,
+  type LinhaPlanilha,
   type PortaCadastro,
+  type PortaLote,
   type Portas,
   type RegistroCadastrado,
   type Relacao,
   type ResultadoDuplicidade,
+  type ResultadoLinha,
   type Solicitacao,
 } from "@/lib/api/tipos";
 import { obterToken } from "@/lib/auth/sessao";
@@ -163,38 +166,49 @@ interface EstadoChecagem {
 
 const checagens = new Map<string, EstadoChecagem>();
 
+type CorpoPedido = components["schemas"]["NovoPedido"];
+
+async function abrirPedido(corpo: CorpoPedido, sinal?: AbortSignal): Promise<string> {
+  const { data, error, response } = await cliente.POST("/v1/pedidos", {
+    body: corpo,
+    params: { header: { "idempotency-key": crypto.randomUUID() } },
+    signal: sinal,
+  });
+  if (error || !response.ok) throw falha(response.status, error);
+  const criado = lerPedido({ status: "RECEBIDO", ...(data as object) });
+  if (!criado) throw new ErroPorta("RESPOSTA_INESPERADA", "O serviço de cadastro respondeu num formato inesperado.");
+  return criado.pedido_id;
+}
+
+/** The duplicate-check outcome of a finished request, or null when DECIDE did not reach one. */
+async function duplicidadeDe(pedido: PedidoApi): Promise<ResultadoDuplicidade | null> {
+  const dados = pedido.decisao?.comparacoes ?? null;
+  const comparacoes = dados?.comparacoes ?? [];
+  const base = { checagem: pedido.pedido_id, consultados: comparacoes.length, motivo: dados?.motivo ?? "" };
+  if (!["JA_EXISTE", "POSSIVEL_DUPLICATA", "ITEM_NOVO"].includes(pedido.saida ?? "")) return null;
+  const descartados = await Promise.all(comparacoes.filter((c) => c.julgamento === "DIFERENTE").slice(0, 3).map(candidato));
+  if (pedido.saida === "JA_EXISTE" && pedido.codigo_material) {
+    const alvo = comparacoes.find((c) => c.chave === pedido.codigo_material);
+    if (alvo) return { ...base, descartados, tipo: "JA_EXISTE", candidato: await candidato(alvo) };
+  }
+  if (pedido.saida === "ITEM_NOVO") return { ...base, descartados, tipo: "SEM_DUPLICATA" };
+  const proximos = comparacoes.filter((c) => c.julgamento !== "DIFERENTE").slice(0, 3);
+  return { ...base, descartados, tipo: "POSSIVEL_DUPLICATA", candidatos: await Promise.all(proximos.map(candidato)) };
+}
+
 function criarPortaCadastro(): PortaCadastro {
   return {
     async checarDuplicidade(e, s, aoProgredir, sinal) {
-      const { data, error, response } = await cliente.POST("/v1/pedidos", {
-        body: { canal: "PORTAL", texto: textoDoPedido(e, s), centro: s.centro, urgencia: s.urgencia },
-        params: { header: { "idempotency-key": crypto.randomUUID() } },
-        signal: sinal,
-      });
-      if (error || !response.ok) throw falha(response.status, error);
-      const criado = lerPedido({ status: "RECEBIDO", ...(data as object) });
-      if (!criado) throw new ErroPorta("RESPOSTA_INESPERADA", "O serviço de cadastro respondeu num formato inesperado.");
-      const pedido = await aguardarDecisao(criado.pedido_id, aoProgredir, sinal);
-      const dados = pedido.decisao?.comparacoes ?? null;
-      const comparacoes = dados?.comparacoes ?? [];
-      const base = { checagem: pedido.pedido_id, consultados: comparacoes.length, motivo: dados?.motivo ?? "" };
-      const descartados = await Promise.all(comparacoes.filter((c) => c.julgamento === "DIFERENTE").slice(0, 3).map(candidato));
-      let resultado: ResultadoDuplicidade;
-      if (pedido.saida === "JA_EXISTE" && pedido.codigo_material) {
-        const alvo = comparacoes.find((c) => c.chave === pedido.codigo_material);
-        resultado = alvo
-          ? { ...base, descartados, tipo: "JA_EXISTE", candidato: await candidato(alvo) }
-          : { ...base, descartados, tipo: "POSSIVEL_DUPLICATA", candidatos: [] };
-      } else if (pedido.saida === "POSSIVEL_DUPLICATA") {
-        const proximos = comparacoes.filter((c) => c.julgamento !== "DIFERENTE").slice(0, 3);
-        resultado = { ...base, descartados, tipo: "POSSIVEL_DUPLICATA", candidatos: await Promise.all(proximos.map(candidato)) };
-      } else if (pedido.saida === "ITEM_NOVO") {
-        resultado = { ...base, descartados, tipo: "SEM_DUPLICATA" };
-      } else if (pedido.status === "AGUARDANDO_SOLICITANTE") {
-        throw new ErroPorta("FALTA_INFORMACAO", pedido.pergunta_pendente ?? "O serviço de cadastro pediu mais informação.");
-      } else if (pedido.saida === "FORA_DO_PDM") {
-        throw new ErroPorta("FORA_DO_PDM", "O serviço classificou o pedido fora do PDM. Ele foi para a fila sem PDM.");
-      } else {
+      const id = await abrirPedido({ canal: "PORTAL", texto: textoDoPedido(e, s), centro: s.centro, urgencia: s.urgencia }, sinal);
+      const pedido = await aguardarDecisao(id, aoProgredir, sinal);
+      const resultado = await duplicidadeDe(pedido);
+      if (!resultado) {
+        if (pedido.status === "AGUARDANDO_SOLICITANTE") {
+          throw new ErroPorta("FALTA_INFORMACAO", pedido.pergunta_pendente ?? "O serviço de cadastro pediu mais informação.");
+        }
+        if (pedido.saida === "FORA_DO_PDM") {
+          throw new ErroPorta("FORA_DO_PDM", "O serviço classificou o pedido fora do PDM. Ele foi para a fila sem PDM.");
+        }
         throw new ErroPorta("FALHA_TECNICA", `O pedido ${pedido.pedido_id} terminou sem decisão (${pedido.status}).`);
       }
       checagens.set(resultado.checagem, { pedidoId: pedido.pedido_id, saida: resultado.tipo });
@@ -285,7 +299,95 @@ function criarPortaCadastro(): PortaCadastro {
   };
 }
 
+const CANAIS = new Set(["PORTAL", "EMAIL", "PLANILHA"]);
+const URGENCIAS = new Set(["NORMAL", "ALTA", "EMERGENCIAL"]);
+
+function anexoDaLinha(l: LinhaPlanilha): CorpoPedido["anexo"] {
+  if (!l.conteudoAnexo.trim()) return null;
+  const tipo = l.tipoAnexo === "CATALOGO FORNECEDOR" ? "CATALOGO FORNECEDOR" : "FICHA TECNICA";
+  return { tipo, conteudo: l.conteudoAnexo.slice(0, 20_000) };
+}
+
+/** Writes an ITEM_NOVO row with the values the pipeline extracted (the batch is the cadastrista's). */
+async function gravarLinha(pedido: PedidoApi): Promise<string> {
+  const spec = pedido.decisao?.especificacao;
+  if (!spec?.unidade || !spec.ncm) throw new ErroPorta("NCM_PENDENTE", "Unidade ou NCM pendente na especificação.");
+  const { data, error, response } = await cliente.POST("/v1/materiais", {
+    body: {
+      pedido_id: pedido.pedido_id,
+      pdm_pendente: false,
+      atributos: (spec.atributos ?? [])
+        .filter((a) => a.valor_normalizado)
+        .map((a) => ({ atributo: a.atributo, valor: a.valor_normalizado as string })),
+      unidade: spec.unidade,
+      ncm: spec.ncm,
+      justificativa: "Lote de planilha aprovado por quem enviou",
+    },
+  });
+  if (error || !response.ok) throw falha(response.status, error);
+  const criado = lerCriado(data);
+  if (!criado) throw new ErroPorta("RESPOSTA_INESPERADA", "O serviço de cadastro respondeu num formato inesperado.");
+  return criado.codigo;
+}
+
+function criarPortaLote(): PortaLote {
+  return {
+    async processar(l, complemento, sinal): Promise<ResultadoLinha> {
+      // An answer becomes part of the text of a new request; the cadastro-service's own answer
+      // route (/respostas) needs the original author, which a spreadsheet row does not carry.
+      const extra = complemento ? Object.entries(complemento).map(([k, v]) => `${k}: ${v}`) : [];
+      const id = await abrirPedido(
+        {
+          canal: (CANAIS.has(l.canal) ? l.canal : "PLANILHA") as "PLANILHA",
+          texto: [l.texto || "ver anexo", ...extra].join("\n").slice(0, 5000),
+          centro: l.centro || null,
+          urgencia: (URGENCIAS.has(l.urgencia) ? l.urgencia : "NORMAL") as "NORMAL",
+          anexo: anexoDaLinha(l),
+        },
+        sinal,
+      );
+      const pedido = await aguardarDecisao(id, () => {}, sinal);
+      const base: ResultadoLinha = {
+        linha: l,
+        status: "FALTA_INFORMACAO",
+        classe: null,
+        subtipo: null,
+        valores: {},
+        pendentes: [],
+        mensagem: "",
+        checagem: null,
+        especificacao: null,
+        codigo: null,
+        familia: null,
+        resolucao: null,
+      };
+      if (pedido.saida === "SERVICO") return { ...base, status: "SERVICO", mensagem: pedido.decisao?.pergunta ?? "Pedido de serviço" };
+      if (pedido.saida === "FORA_DO_PDM") return { ...base, status: "FORA_DO_PDM", mensagem: "Fila sem PDM", familia: pedido.id_pdm };
+      const checagem = await duplicidadeDe(pedido);
+      if (checagem) checagens.set(checagem.checagem, { pedidoId: pedido.pedido_id, saida: checagem.tipo });
+      if (checagem?.tipo === "JA_EXISTE") {
+        const codigo = checagem.candidato.material.CODIGO_MATERIAL;
+        return { ...base, status: "JA_EXISTE", checagem, codigo, mensagem: `Usar ${codigo}` };
+      }
+      if (checagem?.tipo === "POSSIVEL_DUPLICATA") {
+        return { ...base, status: "POSSIVEL_DUPLICATA", checagem, mensagem: `Pedido ${pedido.pedido_id} na fila da cadastrista` };
+      }
+      if (checagem?.tipo === "SEM_DUPLICATA") {
+        try {
+          const codigo = await gravarLinha(pedido);
+          return { ...base, status: "CADASTRADO", checagem, codigo, mensagem: `Código ${codigo}` };
+        } catch (e) {
+          return { ...base, status: "FALTA_INFORMACAO", checagem, mensagem: e instanceof ErroPorta ? e.message : "Gravação recusada" };
+        }
+      }
+      return { ...base, mensagem: pedido.pergunta_pendente ?? `Pedido ${pedido.pedido_id}: ${pedido.status}` };
+    },
+    // There is no sample sheet behind the API: the user uploads the file.
+    exemplo: () => null,
+  };
+}
+
 export function criarPortasApi(): Portas {
   const mock = criarPortasMock();
-  return { modo: "api", pdm: mock.pdm, buscaClasses: mock.buscaClasses, cadastro: criarPortaCadastro() };
+  return { modo: "api", pdm: mock.pdm, buscaClasses: mock.buscaClasses, cadastro: criarPortaCadastro(), lote: criarPortaLote() };
 }

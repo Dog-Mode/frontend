@@ -3,6 +3,7 @@
 import * as Tabs from "@radix-ui/react-tabs";
 
 import { CadastroIndividual } from "@/features/cadastro/CadastroIndividual";
+import { CadastroLote } from "@/features/lote/CadastroLote";
 
 const GATILHO =
   "relative inline-flex h-9 items-center px-3 text-body font-semibold text-muted transition-colors duration-(--d-fast) hover:text-text data-[state=active]:text-text data-[disabled]:cursor-not-allowed data-[disabled]:text-faint data-[disabled]:hover:text-faint";
@@ -22,14 +23,18 @@ export function CadastroTabs() {
             Individual
             <span aria-hidden className="absolute inset-x-3 -bottom-px h-0.5 bg-accent opacity-0 transition-opacity duration-(--d-fast) [[data-state=active]>&]:opacity-100" />
           </Tabs.Trigger>
-          <Tabs.Trigger value="lote" disabled className={GATILHO}>
+          <Tabs.Trigger value="lote" className={GATILHO}>
             Lote
-            <span className="ml-1.5 text-caption font-normal">em breve</span>
+            <span aria-hidden className="absolute inset-x-3 -bottom-px h-0.5 bg-accent opacity-0 transition-opacity duration-(--d-fast) [[data-state=active]>&]:opacity-100" />
           </Tabs.Trigger>
         </Tabs.List>
       </div>
-      <Tabs.Content value="individual" className="focus-visible:outline-none">
+      {/* forceMount keeps each mode's work when the user switches tabs. */}
+      <Tabs.Content value="individual" forceMount className="focus-visible:outline-none data-[state=inactive]:hidden">
         <CadastroIndividual />
+      </Tabs.Content>
+      <Tabs.Content value="lote" forceMount className="focus-visible:outline-none data-[state=inactive]:hidden">
+        <CadastroLote />
       </Tabs.Content>
     </Tabs.Root>
   );

@@ -106,3 +106,41 @@ test.describe("capturas", () => {
     }
   }
 });
+
+function fotografo(page: Page, largura: number, tema: string) {
+  return async (nome: string, inteira = true) => {
+    await assentar(page);
+    const estilo = inteira
+      ? await page.addStyleTag({ content: "header, .sticky, .md\:sticky, .lg\:sticky, [data-barra-inferior] { position: static !important; }" })
+      : null;
+    await page.screenshot({ path: `${PASTA}/${largura}-${tema}-${nome}.png`, fullPage: inteira });
+    await estilo?.evaluate((el) => (el as Element).remove());
+  };
+}
+
+test.describe("capturas do lote", () => {
+  test.skip(!PASTA, "defina CAPTURAS_DIR para gerar as capturas");
+  for (const tema of ["dark", "light"] as const) {
+    for (const largura of [1440, 390] as const) {
+      test(`lote ${tema} ${largura}`, async ({ page }) => {
+        const foto = fotografo(page, largura, tema);
+        await preparar(page, largura, tema);
+        await page.getByRole("tab", { name: "Lote" }).click();
+        await foto("20-lote-envio");
+        await page.getByRole("button", { name: "Usar os 520 pedidos do desafio" }).click();
+        await expect(page.getByText(/de 520 pedidos/)).toBeVisible();
+        await page.waitForTimeout(1200);
+        await page.screenshot({ path: `${PASTA}/${largura}-${tema}-21-lote-processando.png` });
+        await expect(page.getByRole("heading", { name: "Lote processado" })).toBeVisible({ timeout: 45_000 });
+        await page.getByRole("button", { name: /^Possível duplicata: \d+/ }).click();
+        await foto("22-lote-filtro", false);
+        const abrir = largura >= 768
+          ? page.getByRole("table", { name: /Pedidos do lote/ }).getByRole("button", { name: /Abrir/ }).first()
+          : page.getByRole("listitem").getByRole("button").first();
+        await abrir.click();
+        await expect(page.getByRole("dialog")).toBeVisible();
+        await foto("23-lote-painel", false);
+      });
+    }
+  }
+});

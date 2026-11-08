@@ -16,10 +16,10 @@ export default defineConfig({
   webServer: process.env.E2E_BASE_URL
     ? undefined
     : {
-        command: `npm run start -- -p ${porta}`,
+        command: "npm run start:standalone",
         url: `${baseURL}/health`,
         reuseExistingServer: true,
         timeout: 120_000,
-        env: { FRONTEND_DATA_MODE: "mock" },
+        env: { FRONTEND_DATA_MODE: "mock", PORT: String(porta), HOSTNAME: "127.0.0.1" },
       },
 });

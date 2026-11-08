@@ -14,7 +14,8 @@
     "capturas": "playwright test capturas",
     "api:tipos": "node scripts/sincronizar-openapi.mjs",
     "dados:mock": "python scripts/gerar_dados_mock.py --sqlite ../../etl/data/processed/materiais.sqlite",
-    "verificar": "npm run typecheck && npm run lint && npm run test"
+    "verificar": "npm run typecheck && npm run lint && npm run test",
+    "start:standalone": "node scripts/servir-standalone.mjs"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.0",
