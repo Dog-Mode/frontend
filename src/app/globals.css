@@ -1,1 +1,185 @@
 @import "tailwindcss";
+@import "@fontsource-variable/archivo/standard.css";
+@import "@fontsource-variable/martian-mono/standard.css";
+@import "./tokens.css";
+
+/* Tailwind reads the design tokens; utilities never carry raw colours. */
+@theme inline {
+  --color-*: initial;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-raised: var(--surface-raised);
+  --color-sunken: var(--surface-sunken);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-text: var(--text);
+  --color-muted: var(--text-muted);
+  --color-faint: var(--text-faint);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-wash: var(--accent-wash);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-danger: var(--danger);
+  --color-ok-wash: var(--ok-wash);
+  --color-warn-wash: var(--warn-wash);
+  --color-danger-wash: var(--danger-wash);
+  --color-overlay: var(--overlay);
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --font-sans: var(--font-ui);
+  --font-mono: var(--font-code);
+
+  --text-*: initial;
+  --text-caption: 12px;
+  --text-caption--line-height: 16px;
+  --text-body: 14px;
+  --text-body--line-height: 20px;
+  --text-input: 16px;
+  --text-input--line-height: 24px;
+  --text-h3: 16px;
+  --text-h3--line-height: 22px;
+  --text-h2: 21px;
+  --text-h2--line-height: 26px;
+  --text-h1: 24px;
+  --text-h1--line-height: 30px;
+  --text-display: 36px;
+  --text-display--line-height: 40px;
+  --text-code: 13px;
+  --text-code--line-height: 20px;
+  --text-code-lg: 15px;
+  --text-code-lg--line-height: 22px;
+
+  --radius-*: initial;
+  --radius-1: 2px;
+  --radius-2: 4px;
+  --radius-3: 6px;
+  --radius-full: 9999px;
+
+  --shadow-*: initial;
+  --shadow-float: var(--elev-float);
+
+  --ease-scribe: var(--motion-scribe);
+  --ease-standard: var(--motion-standard);
+
+  --breakpoint-*: initial;
+  --breakpoint-sm: 480px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1280px;
+}
+
+@layer base {
+  html {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-ui);
+    font-size: 16px;
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    min-height: 100dvh;
+    background: var(--bg);
+    font-size: 14px;
+    line-height: 20px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: var(--radius-1);
+  }
+
+  ::selection {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+}
+
+@layer components {
+  /* Titles use the semi-condensed Archivo width, like a drawing's title block. */
+  .type-h1 {
+    font-size: var(--text-h1);
+    line-height: var(--text-h1--line-height);
+    font-weight: 700;
+    font-stretch: 78%;
+    letter-spacing: -0.005em;
+  }
+  .type-h2 {
+    font-size: var(--text-h2);
+    line-height: var(--text-h2--line-height);
+    font-weight: 650;
+    font-stretch: 82%;
+  }
+  .type-h3 {
+    font-size: var(--text-h3);
+    line-height: var(--text-h3--line-height);
+    font-weight: 600;
+    font-stretch: 90%;
+  }
+
+  /* Monospace is reserved for data that is code (material code, NCM, reference, PDM text). */
+  .type-code {
+    font-family: var(--font-code);
+    font-size: var(--text-code);
+    line-height: var(--text-code--line-height);
+    font-stretch: 87%;
+    font-variant-numeric: tabular-nums;
+  }
+  .type-code-lg {
+    font-family: var(--font-code);
+    font-size: var(--text-code-lg);
+    line-height: var(--text-code-lg--line-height);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+  .type-display {
+    font-family: var(--font-code);
+    font-size: var(--text-display);
+    line-height: var(--text-display--line-height);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
+
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Dialog keyframes animate transform only; Tailwind's translate utilities use the separate
+   `translate` property, so centring and the entrance never fight. */
+@keyframes aparece {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes dialogo-entra {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.99);
+  }
+}
+
+@keyframes painel-entra {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+}
