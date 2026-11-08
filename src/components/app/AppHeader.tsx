@@ -7,7 +7,13 @@ import { usePathname } from "next/navigation";
 import { ThemeToggle } from "@/components/app/ThemeToggle";
 import { usePortas } from "@/lib/api/portas";
 
-const NAV = [{ href: "/cadastro", rotulo: "Cadastro" }];
+const NAV = [
+  { href: "/cadastro", rotulo: "Cadastro" },
+  { href: "/saneamento", rotulo: "Saneamento" },
+];
+
+// Cleansing always runs on the real saneamento-service, so the mock badge would mislead there.
+const SEM_MOCK = ["/saneamento"];
 
 /** The mark: a scribed line over layout blue, the gesture of the whole interface. */
 function Marca() {
@@ -48,7 +54,7 @@ export function AppHeader() {
           })}
         </nav>
         <div className="ml-auto flex items-center gap-3">
-          {portas?.modo === "mock" ? (
+          {portas?.modo === "mock" && !SEM_MOCK.some((p) => caminho?.startsWith(p)) ? (
             <span
               className="inline-flex h-7 items-center gap-1.5 rounded-1 border border-warn/50 bg-warn-wash px-2 text-caption font-semibold text-warn"
               title="Busca, base e gravação simuladas com os dados do desafio. Nada é gravado numa base real."

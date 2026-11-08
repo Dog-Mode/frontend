@@ -30,6 +30,28 @@ O gateway exige token Cognito. Enquanto o login no navegador (card F7) não exis
 401 e a tela avisa "Sessão ausente ou vencida". Classe PDM e busca de classe continuam no mock nos dois
 modos, porque nenhum serviço as expõe ainda.
 
+### Saneamento da base (saneamento-service)
+
+A tela **Saneamento** (`/saneamento`) usa sempre o saneamento-service de verdade, nos dois modos: não há
+mock de saneamento.
+
+1. Suba o serviço na pasta dele: `uv run saneamento api`. Ele responde em `http://127.0.0.1:8000`; para
+   o modo com agente, o serviço precisa de `CLAUDE_API_KEY` (ou `OPENAI_API_KEY`) no `.env` dele.
+2. Suba o front apontando para o serviço:
+
+   ```bash
+   SANEAMENTO_URL=http://127.0.0.1:8000 npm run dev    # http://localhost:3000/saneamento
+   ```
+
+Na tela:
+- envie a base de materiais e a PDM;
+- escolha **Com agente (IA)** ou **Direto, sem IA**;
+- aperte **Sanitizar**. A tela mostra cada passo do agente e, no fim, os números, os quatro arquivos
+  para baixar e a resposta do agente.
+
+O navegador fala só com o próprio frontend: o proxy `/api/saneamento/*` repassa para `SANEAMENTO_URL`
+([`docs/api.md`](docs/api.md)).
+
 ### Pelo Compose do DogMode
 
 No repositório raiz: `docker compose up --build`. O frontend sobe em `http://127.0.0.1:${FRONTEND_PORT:-3000}`.

@@ -221,6 +221,88 @@ export interface PortaLote {
   exemplo(): Promise<LinhaPlanilha[]> | null;
 }
 
+// ── Cleansing (saneamento-service) ──────────────────────────────────────────
+
+export type StatusSaneamento = "na_fila" | "executando" | "concluido" | "interrompido" | "erro";
+
+/** agente: the LLM picks the files and calls the MCP tools; direto: same cleansing, no LLM. */
+export type ModoSaneamento = "agente" | "direto";
+
+export interface SaudeSaneamento {
+  versao: string;
+  provedorPadrao: string;
+  /** Whether the service has an API key for its default provider (agent mode needs one). */
+  chaveConfigurada: boolean;
+}
+
+/** A spreadsheet stored by the service; `caminho` is what the cleansing request refers to. */
+export interface ArquivoEnviado {
+  caminho: string;
+  nome: string;
+  bytes: number;
+}
+
+export interface PedidoSaneamento {
+  entrada: string;
+  pdm: string;
+  modo: ModoSaneamento;
+}
+
+/** Before/after numbers of one run, as decided by rule 10 of the PDM (never by the LLM). */
+export interface NumerosSaneamento {
+  materiaisAntes: number;
+  materiaisDepois: number;
+  gruposConsolidados: number;
+  codigosAbsorvidos: number;
+  paresParaRevisao: number;
+  verificacaoValida: boolean;
+  problemas: string[];
+  /** Folder (or s3:// prefix) where the service wrote the files. */
+  saida: string;
+}
+
+export interface ArquivoSaida {
+  nome: string;
+  /** Same-origin download URL (through the /api/saneamento proxy). */
+  url: string;
+}
+
+export interface Saneamento {
+  /** Same id as the agent session; its audit lives under the service's audit folder. */
+  id: string;
+  modo: ModoSaneamento;
+  pedido: string;
+  status: StatusSaneamento;
+  criadoEm: string;
+  iniciadoEm: string | null;
+  terminadoEm: string | null;
+  /** The agent's final answer (or the direct-mode summary). */
+  resposta: string | null;
+  erro: string | null;
+  numeros: NumerosSaneamento | null;
+  arquivos: ArquivoSaida[];
+}
+
+/** One audited step of the agent session, with its UTC timestamp. */
+export interface PassoAgente {
+  seq: number;
+  ts: string;
+  tipo: string;
+  ferramenta: string | null;
+  justificativa: string | null;
+  /** Tools the model asked for in a "modelo" step. */
+  chamadas: string[];
+  erro: string | null;
+}
+
+export interface PortaSaneamento {
+  saude(sinal?: AbortSignal): Promise<SaudeSaneamento>;
+  enviarArquivo(arquivo: File, sinal?: AbortSignal): Promise<ArquivoEnviado>;
+  iniciar(pedido: PedidoSaneamento): Promise<Saneamento>;
+  consultar(id: string, sinal?: AbortSignal): Promise<Saneamento>;
+  passos(id: string, sinal?: AbortSignal): Promise<PassoAgente[]>;
+}
+
 export interface Portas {
   testePdmLocal?: boolean;
   modo: "mock" | "api";
@@ -228,6 +310,8 @@ export interface Portas {
   buscaClasses: PortaBuscaClasses;
   cadastro: PortaCadastro;
   lote: PortaLote;
+  /** Always the real saneamento-service: there is no mock, so no invented cleansing result. */
+  saneamento: PortaSaneamento;
 }
 
 /** Error with a message safe to show to the user; never carries a raw exception text. */
