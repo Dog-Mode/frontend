@@ -55,7 +55,10 @@ Container checks passed non-root execution, `/health`, `/api/config`, `/cadastro
 gateway 503. Idle memory was approximately 49 MiB under a 0.25 CPU/1 GiB container limit; this is not
 a load test. The browser suite remains in CI; no local browser was installed for this task.
 
-The updated workflow's first GitHub/OIDC deployment is still pending. Frontend issue #12 and parent
+The ECS bootstrap is UPDATE_COMPLETE and public HTTPS passed health, mock config, the application
+page and unconfigured gateway 503. The active image is from the checked branch revision; the app has
+no AWS task role, and unrelated stacks/security-group rules matched preflight. The updated workflow's
+first GitHub/OIDC deployment is still pending. Frontend issue #12 and parent
 issue #88 remain In Progress until the complete scope is verified and requested source delivery is
 merged. Fargate, ALB, logs/metrics, ECR and CI artifacts consume compute/storage or traffic; no
 production availability, authentication or live-backend integration is claimed by a mock release.
