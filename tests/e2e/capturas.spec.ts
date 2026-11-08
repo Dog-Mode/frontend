@@ -14,7 +14,7 @@ async function preparar(page: Page, largura: number, tema: "dark" | "light") {
   await page.goto("/cadastro");
   await page.evaluate((t) => localStorage.setItem("dogmode.tema", t), tema);
   await page.reload();
-  await expect(page.getByText("Dados simulados")).toBeVisible();
+  await expect(page.locator('header[data-modo="mock"]')).toBeAttached();
 }
 
 async function assentar(page: Page) {

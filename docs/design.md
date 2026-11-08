@@ -160,13 +160,13 @@ celular. Tudo alinhado à esquerda; números alinhados à direita nas tabelas.
 ```
 1440 / 1024
 ┌──────────────────────────────────────────────────────────────────────────────┐
-│ ▣ Materiais     Cadastro  Saneamento                 Dados simulados  ◐ Tema │
+│ ▣ Materiais     Cadastro  Saneamento                                  ◐ Tema │
 ├──────────────────────────────────────────────────────────────────────────────┤
 │ Cadastro de material      [ Individual | Lote ]                              │
 │ ┌ faixa de especificação (fixa ao rolar) ─────────────────────┐  ┌ Porta ───┐ │
 │ │ PARAFUSO SEXTAVADO ; BITOLA M12 ; COMPRIMENTO 50MM ; ┆ …   │  │ de       │ │
 │ └─────────────────────────────────────────────────────────────┘  │ qualidade│ │
-│ 1 Dados da solicitação                                          │ 72%      │ │
+│ 1 Dados de cadastro                                             │ 72%      │ │
 │ 2 Classe PDM          [ busca semântica ▾ ]                     │ ✓ classe │ │
 │ 3 Atributos           grupo · unidade · NCM (somente leitura)   │ ○ rosca  │ │
 │ 4 Checagem de duplicidade                                       │ [Checar] │ │
@@ -220,7 +220,7 @@ das animações 2 e 5, que mostram processamento em curso.
 
 | Componente | Papel |
 |---|---|
-| `AppHeader` | Marca, navegação Cadastro/Saneamento, etiqueta "Dados simulados" no modo mock, tema |
+| `AppHeader` | Marca, navegação Cadastro/Saneamento, tema (sem selo de modo de dados) |
 | `ThemeToggle` | Escuro (padrão) / claro, persistido em `localStorage` com leitura protegida |
 | `Button` | Variantes `primary` (azul de traçagem), `secondary` (contorno), `ghost`, `danger`; tamanhos `md`/`sm` |
 | `Field`, `TextInput`, `Select`, `TextArea` | Campo com rótulo, dica de formato, erro com ícone; foco visível |
