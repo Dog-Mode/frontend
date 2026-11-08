@@ -6,7 +6,7 @@ import { CASOS, escolherClasse, preencherAtributos, preencherSolicitacao } from 
 test.describe("Cadastro individual (mock)", () => {
   test.beforeEach(async ({ page }) => {
     await page.goto("/cadastro");
-    await expect(page.getByText("Dados simulados")).toBeVisible();
+    await expect(page.locator('header[data-modo="mock"]')).toBeAttached();
   });
 
   test("já existe: encontra o código e usa", async ({ page }) => {
