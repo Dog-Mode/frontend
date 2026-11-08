@@ -30,3 +30,7 @@ O frontend expõe três rotas de servidor. Tudo o mais é página.
 | É este (Possível duplicata) | `POST /v1/pedidos/{id}/resolucoes` com `USAR_CODIGO` |
 | É diferente: cadastrar | `POST /v1/pedidos/{id}/resolucoes` com `TRATAR_COMO_NOVO` + justificativa, depois `POST /v1/materiais` |
 | Cadastrar material (item novo) | `POST /v1/materiais`, depois `GET /v1/materiais/{codigo}` |
+
+## PDM em modo API
+
+`GET /api/gw/v1/pdm` l? o schema do cadastro-service; `GET /api/gw/v1/pdm/classes?q=...&limite=10` recupera hip?teses com BM25 do Rag-Tools. Requer sess?o User do gateway. Scores s?o relev?ncia, n?o probabilidade; nenhum erro retorna mocks. O schema vem do PDM carregado pelo servi?o, sem importar cat?logo sint?tico. `fonte.linha=0` indica que a linha original da planilha n?o foi disponibilizada e `regras=[]` n?o fornece as regras globais do workbook. O login Cognito no navegador continua depend?ncia F7; os testes de adapter usam fetch simulado e n?o provam uma sess?o real.

@@ -238,7 +238,7 @@ export function ClassSearch({ onEscolher, focar = false }: ClassSearchProps) {
                       </span>
                     </span>
                     <span className="order-3 sm:order-none">
-                      <SimilarityMeter valor={s.similaridade} atraso={viaTeclado ? 0 : i * 0.03} />
+                      {s.score !== undefined ? <span className="type-code text-muted" aria-label={`relev?ncia ${s.score.toFixed(2)}`}>{s.score.toFixed(2)}</span> : <SimilarityMeter valor={s.similaridade} atraso={viaTeclado ? 0 : i * 0.03} />}
                     </span>
                   </motion.li>
                 ))

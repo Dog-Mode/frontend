@@ -40,6 +40,8 @@ export interface Especificacao {
 }
 
 export interface ClasseSugestao {
+  /** Raw retrieval relevance, never a probability. Present for API search. */
+  score?: number;
   classe: ClassePdm;
   /** 0–1. Shown as a percentage next to a bar, never as the only cue. */
   similaridade: number;
