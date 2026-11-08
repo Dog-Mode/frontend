@@ -64,3 +64,18 @@ Frontend issue #12 and parent
 issue #88 remain In Progress until the complete scope is verified and requested source delivery is
 merged. Fargate, ALB, logs/metrics, ECR and CI artifacts consume compute/storage or traffic; no
 production availability, authentication or live-backend integration is claimed by a mock release.
+
+## Cognito authentication (F7)
+
+Runtime variables: COGNITO_ISSUER, COGNITO_CLIENT_ID, COGNITO_LOGIN_URL, FRONTEND_PUBLIC_URL. Supply
+all four; the last value is the exact origin without a trailing slash. The parent ECS template maps
+these from public CloudFormation parameters. CI image updates preserve them with UsePreviousValue.
+The browser client must allow `/auth/callback` and `/auth/logout` at that origin. Do not enable
+public redirects until the corresponding source image is deployed. Current Cognito callbacks point
+to the implemented local app at localhost:3000; the public ECS app is still the earlier mock image.
+
+Local F7 checks passed: 143 unit tests, typecheck, lint, production build, three Chromium protocol
+tests, and a real Cognito browser round trip through the actual gateway and Saneamento. The live
+test covered required password change, refresh, 200 with User, 403 without User, anonymous 401,
+logout and refresh-token revocation. The disposable account was removed. A real user invitation
+was sent as authorized; personal login verification and public release remain pending.

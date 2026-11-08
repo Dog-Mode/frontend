@@ -30,6 +30,7 @@ O logout tenta revogar o refresh token, limpa o estado local inclusive se a revo
 redireciona para `/logout` do Cognito com `client_id` e `logout_uri`. A validação offline do gateway
 pode aceitar access tokens já emitidos por até 15 minutos mais 30 segundos de tolerância. Fechar a
 aba remove o armazenamento local, mas não encerra por si só o cookie de login do Cognito.
+Outras abas mantêm sessões próprias; este logout não é uma operação global em todos os dispositivos.
 
 ## Páginas de login
 
