@@ -177,8 +177,16 @@ jobs:
           aws ecs describe-services --cluster "$cluster" --services "$service" | jq -e '.failures == [] and (.services[0] | .desiredCount == 1 and .runningCount == 1 and .pendingCount == 0 and (.deployments | length) == 1 and .deployments[0].rolloutState == "COMPLETED")'
           aws ecs describe-express-gateway-service --service-arn "$arn" | jq -e --arg image "$REPOSITORY@$DIGEST" '.service.status.statusCode == "ACTIVE" and (.service.activeConfigurations | length == 1 and .[0].primaryContainer.image == $image and .[0].scalingTarget.minTaskCount == 1 and .[0].scalingTarget.maxTaskCount == 1 and .[0].healthCheckPath == "/health")'
           curl --fail --silent --show-error --retry 10 --retry-all-errors --retry-delay 2 --retry-max-time 60 "$url/health" | jq -e '. == {"status":"ok"}'
-          curl --fail --silent --show-error "$url/api/config" | jq -e '. == {"modo":"mock"}'
+          gateway=$(jq -r '[.Stacks[0].Parameters[] | select(.ParameterKey == "GatewayUrl") | .ParameterValue][0] // ""' "$RUNNER_TEMP/stack-before.json")
+          mode=mock
+          expected_status=503
+          if [ -n "$gateway" ]; then mode=api; expected_status=401; fi
+          curl --fail --silent --show-error "$url/api/config" | jq -e --arg mode "$mode" '.modo == $mode'
           curl --fail --silent --show-error --output /dev/null "$url/cadastro"
           status=$(curl --silent --show-error --output "$RUNNER_TEMP/proxy.json" --write-out '%{http_code}' "$url/api/gw/v1/pedidos")
-          test "$status" = 503
-          jq -e '.erro.codigo == "GATEWAY_NAO_CONFIGURADO"' "$RUNNER_TEMP/proxy.json"
+          test "$status" = "$expected_status"
+          if [ "$mode" = api ]; then
+            jq -e '.error.code == "invalid_token"' "$RUNNER_TEMP/proxy.json"
+          else
+            jq -e '.erro.codigo == "GATEWAY_NAO_CONFIGURADO"' "$RUNNER_TEMP/proxy.json"
+          fi

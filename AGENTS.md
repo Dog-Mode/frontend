@@ -63,6 +63,9 @@ tested standalone image through the parent-owned ECS Express infrastructure.
 | `COGNITO_LOGIN_URL` | empty | HTTPS Cognito hosted login origin, in the issuer's region |
 | `FRONTEND_PUBLIC_URL` | empty | Exact application origin, no trailing slash; HTTPS except loopback development |
 
+The runtime data-config endpoint must explicitly select api or mock; unavailable/malformed configuration
+shows a retryable error and never selects mock implicitly.
+
 Read at request time by `src/lib/config.ts` (never inlined at build), so one image serves both modes.
 Both proxies use GATEWAY_URL; Saneamento requires the same User session, including downloads. No secret lives here: the user's bearer token comes from the shared Cognito session (F7).
 The public auth configuration endpoint returns null when all four auth values are absent and 503

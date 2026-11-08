@@ -94,3 +94,9 @@ A disposable Cognito account verified login/PKCE callback, reload, real refresh,
 and forged callback rejection against the public HTTPS app. The account and credentials were
 removed. Runtime auth settings are applied to frontend and gateway; public Cadastro remains mock
 and domain proxies return explicit 503 until #78 configures upstreams.
+
+
+The parent runtime's optional `GatewayUrl` selects API mode using private backend DNS; empty keeps
+explicit mock mode. Normal image deployments preserve the parameter. Post-deploy checks verify the
+actual selected mode and expect anonymous401 from the connected gateway, or unconfigured503 in
+bootstrap mock mode. Runtime configuration errors show retry instead of silently loading mock data.
