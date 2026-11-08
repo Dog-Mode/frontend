@@ -17,7 +17,7 @@ async function lerConfig(): Promise<ConfigPublica> {
     const r = await fetch("/api/config", { cache: "no-store" });
     if (r.ok) {
       const dados: unknown = await r.json();
-      if (typeof dados === "object" && dados !== null && (dados as ConfigPublica).modo === "api") return { modo: "api" };
+      if (typeof dados === "object" && dados !== null && (dados as ConfigPublica).modo === "api") return { modo: "api", testePdmLocal: (dados as ConfigPublica).testePdmLocal === true };
     } else {
       console.warn("GET /api/config answered %d; using mock data", r.status);
     }
@@ -28,8 +28,8 @@ async function lerConfig(): Promise<ConfigPublica> {
 }
 
 export function obterPortas(): Promise<Portas> {
-  promessa ??= lerConfig().then(async ({ modo }) => {
-    if (modo === "api") return (await import("@/lib/api/adaptador-api")).criarPortasApi();
+  promessa ??= lerConfig().then(async ({ modo, testePdmLocal }) => {
+    if (modo === "api") return { ...(await import("@/lib/api/adaptador-api")).criarPortasApi(), testePdmLocal };
     return (await import("@/mocks/adaptador")).criarPortasMock();
   });
   return promessa;

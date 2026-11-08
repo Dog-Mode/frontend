@@ -34,3 +34,7 @@ O frontend expõe três rotas de servidor. Tudo o mais é página.
 ## PDM em modo API
 
 `GET /api/gw/v1/pdm` l? o schema do cadastro-service; `GET /api/gw/v1/pdm/classes?q=...&limite=10` recupera hip?teses com BM25 do Rag-Tools. Requer sess?o User do gateway. Scores s?o relev?ncia, n?o probabilidade; nenhum erro retorna mocks. O schema vem do PDM carregado pelo servi?o, sem importar cat?logo sint?tico. `fonte.linha=0` indica que a linha original da planilha n?o foi disponibilizada e `regras=[]` n?o fornece as regras globais do workbook. O login Cognito no navegador continua depend?ncia F7; os testes de adapter usam fetch simulado e n?o provam uma sess?o real.
+
+## Preview local PDM
+
+Somente com `NODE_ENV=development` e `PDM_LOCAL_TEST=1`, a URL de loopback `PDM_LOCAL_TEST_URL` e um token ef?mero no servidor permitem testar as duas consultas GET de PDM. Nenhuma credencial chega ao browser. A UI mostra aviso de somente leitura e n?o dispara checagem autom?tica. Todos os demais caminhos/m?todos s?o bloqueados antes do proxy. Produ??o ignora esse perfil. O preview usa o snapshot PDM do desafio exportado no frontend; n?o ? a base PostgreSQL nem uma sess?o Cognito real.

@@ -176,6 +176,7 @@ export interface PortaCadastro {
 }
 
 export interface Portas {
+  testePdmLocal?: boolean;
   modo: "mock" | "api";
   pdm: PortaPdm;
   buscaClasses: PortaBuscaClasses;
