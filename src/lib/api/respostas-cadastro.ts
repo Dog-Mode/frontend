@@ -31,8 +31,18 @@ export interface ComparacaoCandidatoApi {
   score: number;
 }
 
+/** Especificacao (cadastro-service dominio/especificacao.py), only the fields the screens read. */
+export interface EspecificacaoApi {
+  id_pdm?: string | null;
+  unidade?: string | null;
+  ncm?: string | null;
+  descricao_padrao?: string | null;
+  atributos?: Array<{ atributo: string; valor_normalizado: string | null; estado: string }>;
+}
+
 export interface DecisaoApi {
   saida: string;
+  especificacao?: EspecificacaoApi | null;
   comparacoes: { saida?: string; motivo?: string; codigo?: string | null; comparacoes?: ComparacaoCandidatoApi[] } | null;
   pergunta: string | null;
 }
