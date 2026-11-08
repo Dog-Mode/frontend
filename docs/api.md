@@ -1,12 +1,37 @@
 # Superfície HTTP do frontend
 
-O frontend expõe três rotas de servidor. Tudo o mais é página.
+O frontend expõe quatro rotas de servidor. Tudo o mais é página.
 
 | Rota | Método | Resposta | Observação |
 |---|---|---|---|
 | `/health` | GET | `200 {"status":"ok"}` | Sem dependência: não lê configuração, gateway nem dados |
 | `/api/config` | GET | `200 {"modo":"mock" \| "api"}` | Lida a cada requisição de `FRONTEND_DATA_MODE`; `Cache-Control: no-store` |
 | `/api/gw/v1/*` | GET, POST, PUT | Resposta do gateway, repassada | Proxy de mesma origem para `GATEWAY_URL` |
+| `/api/saneamento/*` | GET, POST | Resposta do saneamento-service, repassada | Proxy de mesma origem para `SANEAMENTO_URL` |
+
+## Proxy `/api/saneamento`
+
+A tela de saneamento usa o saneamento-service nos dois modos de dados (não há mock de saneamento).
+O proxy acrescenta `/api` ao caminho: `/api/saneamento/saude` vai para `${SANEAMENTO_URL}/api/saude`.
+
+| Ação na tela | Chamada (no saneamento-service) |
+|---|---|
+| Abrir a tela | `GET /api/saude`: versão, provedor padrão e se há chave de API |
+| Escolher a base ou a PDM | `POST /api/arquivos` (multipart, campo `arquivo`): devolve o `caminho` no servidor |
+| Sanitizar | `POST /api/saneamentos` com `{"entrada", "pdm", "modo"}`: devolve o `id` (202) |
+| Acompanhar | `GET /api/saneamentos/{id}` e `GET /api/saneamentos/{id}/eventos` a cada 2 s, até `concluido`, `interrompido` ou `erro` |
+| Baixar | `GET /api/saneamentos/{id}/arquivos/{nome}`, só os quatro arquivos de saída |
+
+- Só essas rotas passam (`src/lib/saneamento/rotas.ts`). O `id` precisa ter o formato da sessão do
+  agente, e o `nome` é um dos quatro arquivos de saída; o resto volta 404 sem sair do frontend.
+- Encaminha apenas `Content-Type` e `Accept`. Na resposta, repassa `Content-Type`,
+  `Content-Disposition` (nome do arquivo baixado) e `Content-Length`.
+- Timeout de 120 s, corpo de entrada até 51 MiB (o serviço aceita 50 MB por arquivo), não segue
+  redirecionamento, resposta com `Cache-Control: no-store`.
+- Erros próprios: `503 SANEAMENTO_NAO_CONFIGURADO` (sem `SANEAMENTO_URL`), `502 SANEAMENTO_INDISPONIVEL`,
+  `404 ROTA_INEXISTENTE` e `413 CORPO_GRANDE_DEMAIS`.
+- A API do saneamento-service ainda não tem autenticação. Ela deve ficar numa rede interna, alcançável
+  só pelo servidor do frontend.
 
 ## Proxy `/api/gw`
 

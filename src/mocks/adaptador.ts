@@ -17,6 +17,7 @@ import type {
   ResultadoLinha,
   Solicitacao,
 } from "@/lib/api/tipos";
+import { criarPortaSaneamento } from "@/lib/api/saneamento-api";
 import { ErroPorta } from "@/lib/api/tipos";
 import type { Pdm } from "@/lib/pdm/types";
 import { buscarClasses } from "@/mocks/busca-classes";
@@ -226,6 +227,9 @@ export function criarPortasMock(): Portas {
           })),
         ),
     },
+    // No cleansing mock: inventing a result would break the "real challenge data only" rule, so the
+    // screen always talks to the saneamento-service (or says it is not configured).
+    saneamento: criarPortaSaneamento(),
   };
 }
 

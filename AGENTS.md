@@ -53,6 +53,7 @@ docker build -t dogmode-frontend .
 |---|---|---|
 | `FRONTEND_DATA_MODE` | `mock` | `mock`: challenge data in the browser, nothing reaches a backend. `api`: cadastro-service through the gateway |
 | `GATEWAY_URL` | empty | Gateway base URL for the `/api/gw` proxy. Empty answers 503 `GATEWAY_NAO_CONFIGURADO` |
+| `SANEAMENTO_URL` | empty | saneamento-service API base URL for the `/api/saneamento` proxy (cleansing screen, both modes). Empty answers 503 `SANEAMENTO_NAO_CONFIGURADO` |
 | `PORT` | `3000` | Server port |
 
 Read at request time by `src/lib/config.ts` (never inlined at build), so one image serves both modes.
@@ -78,9 +79,12 @@ No secret lives here: the user's bearer token comes from the browser session (Co
 - Consumes the cadastro-service OpenAPI (`openapi/cadastro-service.openapi.json`, source commit in
   `openapi/cadastro-service.commit`). Its response bodies are untyped in that OpenAPI, so
   `src/lib/api/respostas-cadastro.ts` transcribes and validates them at runtime.
-- Own HTTP surface: [`docs/api.md`](docs/api.md) (`/health`, `/api/config`, `/api/gw/*`).
+- Own HTTP surface: [`docs/api.md`](docs/api.md) (`/health`, `/api/config`, `/api/gw/*`, `/api/saneamento/*`).
 - API-mode PDM schema and class search consume authenticated `/v1/pdm` and `/v1/pdm/classes`
-  through the gateway. Batch upload and S3 cleansing remain mocks. PDM failures never fall back to mock data.
+  through the gateway. Batch upload remains a mock. PDM failures never fall back to mock data.
+- Cleansing (`/saneamento`) consumes the saneamento-service HTTP API in both data modes through
+  `/api/saneamento/*` (port `saneamento`, `src/lib/api/saneamento-api.ts`, which validates bodies at
+  runtime). There is no cleansing mock, so no result is ever invented.
 
 ## Data
 
