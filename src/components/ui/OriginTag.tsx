@@ -1,5 +1,6 @@
 import {
   BookOpenTextIcon,
+  ChatTextIcon,
   CpuIcon,
   DatabaseIcon,
   FileTextIcon,
@@ -12,6 +13,7 @@ import type { Origem } from "@/lib/api/tipos";
 
 const ORIGENS: Record<Origem, { rotulo: string; Icone: ComponentType<{ size?: number; "aria-hidden"?: boolean }> }> = {
   formulario: { rotulo: "Formulário", Icone: PencilSimpleLineIcon },
+  pedido: { rotulo: "Pedido", Icone: ChatTextIcon },
   pdm: { rotulo: "PDM", Icone: BookOpenTextIcon },
   sistema: { rotulo: "Sistema", Icone: CpuIcon },
   base: { rotulo: "Base", Icone: DatabaseIcon },

@@ -5,7 +5,7 @@
 
 import type { ClassePdm, Pdm, ValoresAtributos } from "@/lib/pdm/types";
 
-export type Origem = "formulario" | "pdm" | "sistema" | "base" | "catalogo" | "identidade";
+export type Origem = "formulario" | "pedido" | "pdm" | "sistema" | "base" | "catalogo" | "identidade";
 
 export type Urgencia = "NORMAL" | "ALTA" | "EMERGENCIAL";
 
@@ -176,12 +176,58 @@ export interface PortaCadastro {
   usarCodigo(checagem: string, codigo: string, justificativa: string | null): Promise<CodigoUsado>;
 }
 
+// ── Batch ───────────────────────────────────────────────────────────────────
+
+/** One request row of the spreadsheet (02_pedidos_cadastro layout). */
+export interface LinhaPlanilha {
+  linha: number;
+  id: string;
+  centro: string;
+  area: string;
+  canal: string;
+  urgencia: string;
+  texto: string;
+  tipoAnexo: string;
+  conteudoAnexo: string;
+}
+
+export type StatusLote = "CADASTRADO" | "JA_EXISTE" | "POSSIVEL_DUPLICATA" | "FALTA_INFORMACAO" | "FORA_DO_PDM" | "SERVICO";
+
+export interface ResultadoLinha {
+  linha: LinhaPlanilha;
+  status: StatusLote;
+  classe: ClassePdm | null;
+  subtipo: string | null;
+  /** Attribute values read from the text and the attachment (normalized). */
+  valores: ValoresAtributos;
+  /** Required attributes still missing (FALTA_INFORMACAO). */
+  pendentes: string[];
+  /** Question, code or reason shown in the "Resultado" column. */
+  mensagem: string;
+  checagem: ResultadoDuplicidade | null;
+  especificacao: Especificacao | null;
+  /** Code written or reused, when there is one. */
+  codigo: string | null;
+  /** FORA_DO_PDM family key; the screen counts repeats in the batch (notebook 4×, cadeira 4×). */
+  familia: string | null;
+  /** Set when the user resolved the row in the side panel. */
+  resolucao: string | null;
+}
+
+export interface PortaLote {
+  /** Runs one row through the registration pipeline; `complemento` answers a FALTA_INFORMACAO. */
+  processar(linha: LinhaPlanilha, complemento: ValoresAtributos | null, sinal?: AbortSignal): Promise<ResultadoLinha>;
+  /** The 520 requests of the challenge, as a ready-made sheet (mock mode only). */
+  exemplo(): Promise<LinhaPlanilha[]> | null;
+}
+
 export interface Portas {
   testePdmLocal?: boolean;
   modo: "mock" | "api";
   pdm: PortaPdm;
   buscaClasses: PortaBuscaClasses;
   cadastro: PortaCadastro;
+  lote: PortaLote;
 }
 
 /** Error with a message safe to show to the user; never carries a raw exception text. */
