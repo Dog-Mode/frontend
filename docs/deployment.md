@@ -52,12 +52,15 @@ full install reported eight moderate development-dependency findings. No depende
 
 Container checks passed non-root execution, `/health`, `/api/config`, `/cadastro` and unconfigured
 gateway 503. Idle memory was approximately 49 MiB under a 0.25 CPU/1 GiB container limit; this is not
-a load test. The browser suite remains in CI; no local browser was installed for this task.
+a load test. The browser suite passed in GitHub CI; no local browser was installed for this task.
 
 The ECS bootstrap is UPDATE_COMPLETE and public HTTPS passed health, mock config, the application
 page and unconfigured gateway 503. The active image is from the checked branch revision; the app has
 no AWS task role, and unrelated stacks/security-group rules matched preflight. The updated workflow's
-first GitHub/OIDC deployment is still pending. Frontend issue #12 and parent
+first GitHub/OIDC deployment passed in [run 42474859680](https://github.com/Dog-Mode/frontend/actions/runs/42474859680),
+deploying source `52454e35468f32b599d15580644c1aa43f760d14` with the expected digest and one healthy task.
+Temporary setup trust and the GitHub variable were removed; normal deployments are main-only.
+Frontend issue #12 and parent
 issue #88 remain In Progress until the complete scope is verified and requested source delivery is
 merged. Fargate, ALB, logs/metrics, ECR and CI artifacts consume compute/storage or traffic; no
 production availability, authentication or live-backend integration is claimed by a mock release.
