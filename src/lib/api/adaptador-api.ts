@@ -2,9 +2,8 @@
  * API adapter: the individual registration through the cadastro-service, reached via the gateway.
  *
  * The browser calls the same-origin proxy (/api/gw/v1/...), which forwards to GATEWAY_URL; the
- * gateway authenticates and forwards /v1/* to the cadastro-service. Endpoints the services do not
- * serve yet stay on the mock: the PDM schema (no PDM route in the cadastro-service) and the class
- * search (busca-service, worker-service). Those are marked in docs and in the UI as simulated.
+ * gateway authenticates and forwards /v1/* to cadastro-service. PDM schema and class search
+ * use its authenticated PDM read routes, with Rag-Tools ranking on the server.
  */
 
 import createClient from "openapi-fetch";
@@ -36,7 +35,7 @@ import {
   type Solicitacao,
 } from "@/lib/api/tipos";
 import { obterToken } from "@/lib/auth/sessao";
-import { criarPortasMock } from "@/mocks/adaptador";
+import { criarPortasPdmApi } from "@/lib/api/pdm-api";
 
 // Step names the cadastro-service writes to execucao_etapa (orquestrador/pipeline.py); DECIDE closes it.
 const ETAPAS = ["classifica", "busca_exemplos", "extrai_json", "normaliza", "enriquece", "busca_similares"];
@@ -388,6 +387,5 @@ function criarPortaLote(): PortaLote {
 }
 
 export function criarPortasApi(): Portas {
-  const mock = criarPortasMock();
-  return { modo: "api", pdm: mock.pdm, buscaClasses: mock.buscaClasses, cadastro: criarPortaCadastro(), lote: criarPortaLote() };
+  return { modo: "api", ...criarPortasPdmApi(), cadastro: criarPortaCadastro(), lote: criarPortaLote() };
 }

@@ -12,7 +12,7 @@ import type { ClassePdm } from "@/lib/pdm/types";
 // Phrases taken from 02_pedidos_cadastro, so the hint speaks the requester's language.
 const EXEMPLOS = ["rolamento de esferas", "valvula esfera inox", "filtro hidraulico hydac", "parafuso sextavado"];
 
-type Fase = "vazio" | "carregando" | "resultados" | "sem_resultados" | "erro";
+type Fase = "vazio" | "curto" | "carregando" | "resultados" | "sem_resultados" | "erro";
 
 export interface ClassSearchProps {
   onEscolher: (classe: ClassePdm) => void;
@@ -56,7 +56,7 @@ export function ClassSearch({ onEscolher, focar = false }: ClassSearchProps) {
   const consulta = texto.trim();
   const fase: Fase = !consulta
     ? "vazio"
-    : resposta?.consulta !== consulta
+    : consulta.length < 2 ? "curto" : resposta?.consulta !== consulta
       ? "carregando"
       : resposta.erro
         ? "erro"
@@ -70,7 +70,7 @@ export function ClassSearch({ onEscolher, focar = false }: ClassSearchProps) {
   }, [focar]);
 
   useEffect(() => {
-    if (!consulta || !portas) return;
+    if (consulta.length < 2 || !portas) return;
     const controle = new AbortController();
     const espera = setTimeout(() => {
       portas.buscaClasses
@@ -178,7 +178,7 @@ export function ClassSearch({ onEscolher, focar = false }: ClassSearchProps) {
         ) : null}
       </div>
       <p id={`${id}-dica`} className="mt-1.5 text-caption text-muted">
-        Busca semântica nas 44 classes do PDM. Setas para navegar, Enter para escolher.
+        Busca por substantivo e qualificador. Resultados marcados como Semântica são sugestões por significado.
       </p>
 
       <div className="sr-only" aria-live="polite">
@@ -188,6 +188,7 @@ export function ClassSearch({ onEscolher, focar = false }: ClassSearchProps) {
 
       {mostrar ? (
         <div className="absolute inset-x-0 top-[calc(1.625rem+3rem+0.25rem)] z-40 overflow-hidden rounded-3 border border-line bg-surface shadow-float">
+          {fase === "curto" ? <p className="p-4 text-body text-muted">Digite pelo menos 2 caracteres do nome.</p> : null}
           {fase === "carregando" ? (
             <div className="p-2" aria-hidden>
               <p className="px-2 pt-1 pb-2 text-caption text-muted">Buscando no PDM…</p>
@@ -238,7 +239,7 @@ export function ClassSearch({ onEscolher, focar = false }: ClassSearchProps) {
                       </span>
                     </span>
                     <span className="order-3 sm:order-none">
-                      <SimilarityMeter valor={s.similaridade} atraso={viaTeclado ? 0 : i * 0.03} />
+                      {s.score !== undefined ? <span className="type-code text-muted" aria-label={`relevância ${s.score.toFixed(2)}`}>{s.metodo === "semantic" ? "Semântica · " : ""}{s.score.toFixed(2)}</span> : <SimilarityMeter valor={s.similaridade} atraso={viaTeclado ? 0 : i * 0.03} />}
                     </span>
                   </motion.li>
                 ))
