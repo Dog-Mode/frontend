@@ -1,8 +1,5 @@
-export default function Inicio() {
-  return (
-    <main>
-      <h1>Materiais</h1>
-      <p>Cadastro e saneamento de materiais pelo PDM.</p>
-    </main>
-  );
+import { redirect } from "next/navigation";
+
+export default function Inicio(): never {
+  redirect("/cadastro");
 }
