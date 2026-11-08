@@ -9,7 +9,7 @@ No separate Python or Bash CI/CD helpers are used.
 
 Next.js 16 runs unchanged through its existing standalone Dockerfile, behind ECS Express Mode's
 managed HTTPS load balancer. Infrastructure is owned by DogMode's `infra/frontend-ecs/`, tracked in
-parent issue #88. This is separate from the earlier static Amplify hosting check.
+parent issue #88.
 
 The initial deployment uses `FRONTEND_DATA_MODE=mock`, with no `GATEWAY_URL` and no application AWS
 task permissions. The UI's simulated-data label and browser-session storage behavior still apply.
@@ -42,7 +42,6 @@ A failed update, rollback or wrong image fails the workflow. PR jobs never recei
 
 For rollback, use the parent infrastructure guide to redeploy a previously verified ECR digest through
 an image-only CloudFormation change set. Preserve other parameters and do not update ECS directly.
-Do not run the old Amplify setup publisher against this application.
 
 ## Verification and limits
 
