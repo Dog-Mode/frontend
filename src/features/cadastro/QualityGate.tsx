@@ -24,7 +24,7 @@ interface Grupo {
 
 function grupos(e: EstadoCadastro, d: Derivado): Grupo[] {
   const lista: Grupo[] = [
-    { titulo: "Solicitação", itens: itensSolicitacao(e.solicitacao).map(([rotulo, ok]) => ({ rotulo, marca: ok ? "ok" : "falta" })) },
+    { titulo: "Dados de cadastro", itens: itensSolicitacao(e.solicitacao).map(([rotulo, ok]) => ({ rotulo, marca: ok ? "ok" : "falta" })) },
   ];
   const classe: Item[] = [{ rotulo: e.classe ? e.classe.id : "Classe PDM", marca: e.classe ? "ok" : "falta", codigo: Boolean(e.classe) }];
   if (e.classe && (d.precisaSubtipo || e.subtipo)) classe.push({ rotulo: "Subtipo", marca: e.subtipo ? "ok" : "falta" });
