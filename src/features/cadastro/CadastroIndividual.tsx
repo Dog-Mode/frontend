@@ -121,7 +121,7 @@ export function CadastroIndividual() {
   return (
     <div ref={topo} className="scroll-mt-24 grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_340px]">
       <div className="flex min-w-0 flex-col gap-4">
-        {portas?.testePdmLocal && <p role="status" className="rounded border border-line p-3 text-body">Teste local: busca real do Rag-Tools sobre o snapshot PDM do desafio. Somente leitura; cadastro e grava??o indispon?veis.</p>}
+        {portas?.testePdmLocal && <p role="status" className="rounded border border-line p-3 text-body">Teste local: busca real do Rag-Tools sobre o snapshot PDM do desafio. Somente leitura; cadastro e gravação indisponíveis.</p>}
         {estado.desfecho ? (
           <Desfecho
             desfecho={estado.desfecho}

@@ -38,3 +38,5 @@ O frontend expõe três rotas de servidor. Tudo o mais é página.
 ## Preview local PDM
 
 Somente com `NODE_ENV=development` e `PDM_LOCAL_TEST=1`, a URL de loopback `PDM_LOCAL_TEST_URL` e um token ef?mero no servidor permitem testar as duas consultas GET de PDM. Nenhuma credencial chega ao browser. A UI mostra aviso de somente leitura e n?o dispara checagem autom?tica. Todos os demais caminhos/m?todos s?o bloqueados antes do proxy. Produ??o ignora esse perfil. O preview usa o snapshot PDM do desafio exportado no frontend; n?o ? a base PostgreSQL nem uma sess?o Cognito real.
+
+A busca PDM indexa somente substantivo e qualificador. Prefixos alfab?ticos de duas letras s?o aceitos; uma letra isolada ? insuficiente. C?digos PDM completos t?m consulta exata separada. Se nenhum candidato cobrir os termos relevantes, o backend configurado tenta embeddings locais sobre os mesmos dois campos; `metodo=semantic` ? exibido como sugest?o sem?ntica. Score de cosseno n?o ? probabilidade; n?o confirma classe ou identidade.

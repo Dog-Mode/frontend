@@ -24,10 +24,10 @@ async function ler(caminho: string, signal?: AbortSignal): Promise<unknown> {
     signal, cache: "no-store", headers: token ? { Authorization: `Bearer ${token}` } : {},
   });
   if (!r.ok) throw new ErroPorta(r.status === 401 ? "NAO_AUTENTICADO" : "PDM_INDISPONIVEL",
-    r.status === 401 ? "Entre na sua conta para consultar o PDM." : "N?o foi poss?vel consultar o PDM. Tente novamente.");
+    r.status === 401 ? "Entre na sua conta para consultar o PDM." : "Não foi possível consultar o PDM. Tente novamente.");
   try { return await r.json(); } catch {
     console.warn("PDM response was not JSON");
-    throw new ErroPorta("RESPOSTA_INESPERADA", "O servi?o retornou um PDM inv?lido.");
+    throw new ErroPorta("RESPOSTA_INESPERADA", "O serviço retornou um PDM inválido.");
   }
 }
 
@@ -36,15 +36,16 @@ export function criarPortasPdmApi(): Pick<Portas, "pdm" | "buscaClasses"> {
     pdm: { async carregar(): Promise<Pdm> {
       const v = await ler("");
       if (!objeto(v) || !Array.isArray(v.classes) || !v.classes.every(classeValida) || !textos(v.regras))
-        throw new ErroPorta("RESPOSTA_INESPERADA", "O servi?o retornou um PDM inv?lido.");
+        throw new ErroPorta("RESPOSTA_INESPERADA", "O serviço retornou um PDM inválido.");
       return { classes: v.classes, regras: v.regras };
     } },
     buscaClasses: { async buscar(texto, sinal) {
       const v = await ler(`/classes?q=${encodeURIComponent(texto)}&limite=10`, sinal);
       if (!Array.isArray(v) || !v.every(s => objeto(s) && classeValida(s.classe) &&
-        typeof s.score === "number" && Number.isFinite(s.score) && s.score >= 0 && textos(s.termos)))
-        throw new ErroPorta("RESPOSTA_INESPERADA", "O servi?o retornou classes inv?lidas.");
-      return v.map(s => ({ classe: s.classe as ClassePdm, score: s.score as number,
+        typeof s.score === "number" && Number.isFinite(s.score) && textos(s.termos) &&
+        (s.metodo === undefined || ["textual", "semantic", "id"].includes(String(s.metodo)))))
+        throw new ErroPorta("RESPOSTA_INESPERADA", "O serviço retornou classes inválidas.");
+      return v.map(s => ({ metodo: s.metodo as "textual" | "semantic" | "id" | undefined, classe: s.classe as ClassePdm, score: s.score as number,
         similaridade: 0, termos: s.termos as string[] }));
     } },
   };
