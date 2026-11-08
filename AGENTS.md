@@ -79,8 +79,8 @@ No secret lives here: the user's bearer token comes from the browser session (Co
   `openapi/cadastro-service.commit`). Its response bodies are untyped in that OpenAPI, so
   `src/lib/api/respostas-cadastro.ts` transcribes and validates them at runtime.
 - Own HTTP surface: [`docs/api.md`](docs/api.md) (`/health`, `/api/config`, `/api/gw/*`).
-- Not yet served by any backend, therefore mock in both modes: PDM schema, class search (busca-service),
-  batch upload, S3 cleansing.
+- API-mode PDM schema and class search consume authenticated `/v1/pdm` and `/v1/pdm/classes`
+  through the gateway. Batch upload and S3 cleansing remain mocks. PDM failures never fall back to mock data.
 
 ## Data
 

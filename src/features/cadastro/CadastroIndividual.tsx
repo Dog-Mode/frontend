@@ -48,7 +48,7 @@ export function CadastroIndividual() {
   };
 
   const checar = useCallback(() => {
-    if (!portas || !derivado.especificacao || !derivado.prontoParaChecar) return;
+    if (!portas || portas.testePdmLocal || !derivado.especificacao || !derivado.prontoParaChecar) return;
     controle.current?.abort();
     const atual = new AbortController();
     controle.current = atual;
@@ -121,6 +121,7 @@ export function CadastroIndividual() {
   return (
     <div ref={topo} className="scroll-mt-24 grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_340px]">
       <div className="flex min-w-0 flex-col gap-4">
+        {portas?.testePdmLocal && <p role="status" className="rounded border border-line p-3 text-body">Teste local: busca real do Rag-Tools sobre o snapshot PDM do desafio. Somente leitura; cadastro e gravação indisponíveis.</p>}
         {estado.desfecho ? (
           <Desfecho
             desfecho={estado.desfecho}
@@ -234,7 +235,7 @@ export function CadastroIndividual() {
             >
               <Duplicidade
                 checagem={estado.checagem}
-                pronto={derivado.prontoParaChecar}
+                pronto={derivado.prontoParaChecar && !portas?.testePdmLocal}
                 pendentes={[...(derivado.precisaSubtipo ? ["SUBTIPO"] : []), ...derivado.pendentes, ...derivado.errosFormato]}
                 ocupado={ocupado}
                 erroAcao={erroAcao}

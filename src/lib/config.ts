@@ -7,6 +7,7 @@ export type ModoDados = "mock" | "api";
 
 export interface ConfigPublica {
   modo: ModoDados;
+  testePdmLocal?: boolean;
 }
 
 /** FRONTEND_DATA_MODE: "mock" (default) or "api". Anything else falls back to mock, loudly. */
@@ -24,5 +25,18 @@ export function urlGateway(): string | null {
 }
 
 export function configPublica(): ConfigPublica {
-  return { modo: modoDados() };
+  return testePdmLocal() ? { modo: "api", testePdmLocal: true } : { modo: modoDados() };
+}
+
+/** Explicit development-only, loopback-only read preview; never enabled in production. */
+export function testePdmLocal(): { url: string; token: string } | null {
+  if (process.env.NODE_ENV !== "development" || process.env.PDM_LOCAL_TEST !== "1") return null;
+  const token = process.env.PDM_LOCAL_TEST_TOKEN;
+  try {
+    const url = new URL(process.env.PDM_LOCAL_TEST_URL ?? "");
+    if (url.protocol === "http:" && ["127.0.0.1", "localhost"].includes(url.hostname) &&
+        !url.username && !url.password && url.pathname === "/" && !url.search && !url.hash && token)
+      return { url: url.origin, token };
+  } catch { console.warn("Local PDM preview configuration is invalid"); }
+  return null;
 }
