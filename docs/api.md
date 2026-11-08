@@ -1,0 +1,32 @@
+# Superfície HTTP do frontend
+
+O frontend expõe três rotas de servidor. Tudo o mais é página.
+
+| Rota | Método | Resposta | Observação |
+|---|---|---|---|
+| `/health` | GET | `200 {"status":"ok"}` | Sem dependência: não lê configuração, gateway nem dados |
+| `/api/config` | GET | `200 {"modo":"mock" \| "api"}` | Lida a cada requisição de `FRONTEND_DATA_MODE`; `Cache-Control: no-store` |
+| `/api/gw/v1/*` | GET, POST, PUT | Resposta do gateway, repassada | Proxy de mesma origem para `GATEWAY_URL` |
+
+## Proxy `/api/gw`
+
+- Só repassa caminhos que começam por `v1/`. `v1/eventos` (outbox, identidade técnica do worker) é
+  bloqueado com 404, como no gateway.
+- Encaminha apenas `Authorization`, `Content-Type`, `Accept`, `Idempotency-Key` e `traceparent`.
+  Nunca acrescenta identidade: quem define `X-User-*` e `X-Internal-Token` é o gateway
+  (`contracts/identity.md` no DogMode).
+- Timeout de 30 s, corpo de entrada até 1 MiB, não segue redirecionamento, resposta com
+  `Cache-Control: no-store` e só `Content-Type` repassado.
+- Erros próprios seguem o formato do cadastro-service, `{"erro": {"codigo", "mensagem", "detalhes"}}`:
+  `503 GATEWAY_NAO_CONFIGURADO` (sem `GATEWAY_URL`), `502 GATEWAY_INDISPONIVEL`, `404 ROTA_INEXISTENTE`,
+  `413 CORPO_GRANDE_DEMAIS`.
+
+## Uso do cadastro-service no modo `api`
+
+| Ação na tela | Chamadas |
+|---|---|
+| Checagem de duplicidade | `POST /v1/pedidos` (canal `PORTAL`, texto = descrição longa + aplicação, `Idempotency-Key`), depois `GET /v1/pedidos/{id}` a cada 1 s até sair de `RECEBIDO`/`EM_PROCESSAMENTO` (máx. 90 s); candidatos via `GET /v1/materiais/{codigo}` |
+| Usar este código (Já existe) | Nenhuma: o pipeline já concluiu o pedido com o código |
+| É este (Possível duplicata) | `POST /v1/pedidos/{id}/resolucoes` com `USAR_CODIGO` |
+| É diferente: cadastrar | `POST /v1/pedidos/{id}/resolucoes` com `TRATAR_COMO_NOVO` + justificativa, depois `POST /v1/materiais` |
+| Cadastrar material (item novo) | `POST /v1/materiais`, depois `GET /v1/materiais/{codigo}` |
