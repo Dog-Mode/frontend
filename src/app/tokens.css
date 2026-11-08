@@ -1,0 +1,80 @@
+/*
+ * Design tokens: the single source for colour, type, space, radius and motion.
+ * docs/design.md explains each choice; tests/unit/contraste.test.ts checks the AA pairs.
+ * Dark is the default theme; [data-theme="light"] on <html> switches it.
+ */
+
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #14181f;
+  --surface: #1a1f27;
+  --surface-raised: #222833;
+  --surface-sunken: #10141a;
+  --line: #2e3542;
+  --line-strong: #647086;
+  --text: #e7eaf0;
+  --text-muted: #a3acba;
+  --text-faint: #8892a2;
+  --accent: #6e9bff;
+  --accent-strong: #8fb3ff;
+  --accent-ink: #0a1633;
+  --accent-wash: #6e9bff1f;
+  --ok: #4fc98e;
+  --warn: #edb547;
+  --danger: #ff6b70;
+  --ok-wash: #4fc98e1f;
+  --warn-wash: #edb5471f;
+  --danger-wash: #ff6b701f;
+  --overlay: #05070acc;
+  --elev-float: 0 0 0 1px var(--line);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #eef1f5;
+  --surface: #ffffff;
+  --surface-raised: #f5f7fa;
+  --surface-sunken: #e4e8ee;
+  --line: #d3d9e2;
+  --line-strong: #8a94a3;
+  --text: #141922;
+  --text-muted: #4c5565;
+  --text-faint: #5d6676;
+  --accent: #1f4fd1;
+  --accent-strong: #173ea8;
+  --accent-ink: #ffffff;
+  --accent-wash: #1f4fd114;
+  --ok: #106b40;
+  --warn: #8a5a00;
+  --danger: #c02631;
+  --ok-wash: #106b4014;
+  --warn-wash: #8a5a0014;
+  --danger-wash: #c0263114;
+  --overlay: #14192266;
+  --elev-float: 0 8px 24px -12px #14192240, 0 0 0 1px var(--line);
+}
+
+:root {
+  --font-ui: "Archivo Variable", "Archivo", system-ui, sans-serif;
+  --font-code: "Martian Mono Variable", "Martian Mono", ui-monospace, monospace;
+
+  --motion-scribe: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-standard: cubic-bezier(0.32, 0.72, 0, 1);
+  --d-fast: 120ms;
+  --d-base: 200ms;
+  --d-slow: 360ms;
+  --d-scribe: 560ms;
+
+  --header-h: 56px;
+  --gate-bar-h: 64px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --d-fast: 0ms;
+    --d-base: 0ms;
+    --d-slow: 0ms;
+    --d-scribe: 0ms;
+  }
+}
