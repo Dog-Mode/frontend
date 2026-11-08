@@ -37,6 +37,7 @@ import {
 import { obterToken } from "@/lib/auth/sessao";
 import { criarPortasPdmApi } from "@/lib/api/pdm-api";
 import { criarPortaSaneamento } from "@/lib/api/saneamento-api";
+import { criarPortaPedidos } from "@/lib/api/pedidos-api";
 
 // Step names the cadastro-service writes to execucao_etapa (orquestrador/pipeline.py); DECIDE closes it.
 const ETAPAS = ["classifica", "busca_exemplos", "extrai_json", "normaliza", "enriquece", "busca_similares"];
@@ -389,6 +390,7 @@ function criarPortaLote(): PortaLote {
 
 export function criarPortasApi(): Portas {
   return {
+    pedidos: criarPortaPedidos(),
     modo: "api",
     ...criarPortasPdmApi(),
     cadastro: criarPortaCadastro(),

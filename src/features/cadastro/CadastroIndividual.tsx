@@ -15,6 +15,7 @@ import { ESTADO_INICIAL, derivar, reducer } from "@/features/cadastro/estado";
 import { QualityGate } from "@/features/cadastro/QualityGate";
 import { SolicitacaoSection } from "@/features/cadastro/SolicitacaoSection";
 import { SpecStrip } from "@/features/cadastro/SpecStrip";
+import { PedidoAssistido } from "@/features/cadastro/PedidoAssistido";
 import { usePortas } from "@/lib/api/portas";
 import { ErroPorta, type Candidato, type DiferenteDe, type Solicitacao } from "@/lib/api/tipos";
 import { rotuloClasse, subtipos } from "@/lib/pdm/classe";
@@ -30,6 +31,12 @@ function mensagem(e: unknown, padrao: string): { codigo: string; mensagem: strin
 }
 
 export function CadastroIndividual() {
+  const portas = usePortas();
+  if (portas?.modo === "api" && portas.pedidos && !portas.testePdmLocal) return <PedidoAssistido porta={portas.pedidos} />;
+  return <FormularioCadastro />;
+}
+
+function FormularioCadastro() {
   const portas = usePortas();
   const [estado, despachar] = useReducer(reducer, ESTADO_INICIAL);
   const derivado = useMemo(() => derivar(estado), [estado]);

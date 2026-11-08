@@ -1,5 +1,12 @@
 # Superfície HTTP do frontend
 
+API-mode individual requests now use the assisted fixed pipeline: free text/attachment, status,
+same-request clarification, per-attribute evidence/comparison and explicit review before create.
+See [integration and actual browser verification](integracao-cadastro.md). The existing structured
+form remains in mock/read-only-PDM-preview modes. No new HTTP route or authentication bypass was
+added; browser Cognito login is still F7. The previous structured-adapter table below describes the
+legacy adapter, not an automatic write from assisted-request analysis.
+
 O frontend expõe quatro rotas de servidor. Tudo o mais é página.
 
 | Rota | Método | Resposta | Observação |

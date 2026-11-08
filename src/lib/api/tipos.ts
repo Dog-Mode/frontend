@@ -304,6 +304,8 @@ export interface PortaSaneamento {
 }
 
 export interface Portas {
+  /** Assisted request lifecycle, available only in real API mode. */
+  pedidos?: import("@/lib/api/pedidos-api").PortaPedidos;
   testePdmLocal?: boolean;
   modo: "mock" | "api";
   pdm: PortaPdm;

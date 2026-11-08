@@ -89,3 +89,16 @@ No secret lives here: the user's bearer token comes from the browser session (Co
 ## Data
 
 None. Mock-mode writes live in browser memory for the session.
+
+## Assisted API-mode registration
+
+`PedidoAssistido` and `lib/api/pedidos-api.ts` consume the existing Cadastro request lifecycle,
+including clarification on the same request, evidence/proposed states, comparison and explicit
+per-value review followed by persisted material readback. Only the request ID is kept in
+sessionStorage for resume. Network uncertainty blocks repeat mutations until refresh. No new
+production auth/session bypass was added; F7 still owns Cognito browser login. The mock/PDM-preview
+form and the batch flow are separate. Run `npm run test:integration` against the disposable real
+stack described in `docs/integracao-cadastro.md`; its signed identity is from a cfg(test)-only Rust
+gateway, with no mocked API responses. `E2E_BASE_URL` overrides the default loopback frontend origin;
+`E2E_CLAUDE=1` explicitly opts into the separate paid browser case. Generated identities/artifacts in
+`.integration/` and `test-results/` are ignored and must never be committed.
